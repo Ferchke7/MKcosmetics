@@ -27,12 +27,15 @@ import {
   Send,
   MessageCircle,
   Copy,
+  ZoomIn,
+  ChevronLeft,
+  X,
 } from 'lucide-react';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { addToCart, setIsOpen: setIsCartOpen } = useCart();
+  const { addToCart, updateQuantity, items: cartItems, setIsOpen: setIsCartOpen } = useCart();
   const { isFavorite, toggleWishlist } = useWishlist();
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -40,6 +43,7 @@ export const ProductDetailPage: React.FC = () => {
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareDropdownOpen, setShareDropdownOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   // Fetch product by slug
   const {
@@ -68,8 +72,28 @@ export const ProductDetailPage: React.FC = () => {
   useEffect(() => {
     setActiveImageIdx(0);
     setQuantity(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setLightboxOpen(false);
+    setShareDropdownOpen(false);
   }, [slug]);
+
+  // Escape & arrow key handling for Lightbox and Share menu
+  useEffect(() => {
+    if (!lightboxOpen && !shareDropdownOpen) return;
+    const prevOverflow = lightboxOpen ? document.body.style.overflow : '';
+    if (lightboxOpen) document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (lightboxOpen) setLightboxOpen(false);
+        if (shareDropdownOpen) setShareDropdownOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      if (lightboxOpen) document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxOpen, shareDropdownOpen]);
 
   if (isLoading) {
     return (
@@ -125,7 +149,6 @@ export const ProductDetailPage: React.FC = () => {
   const handleAddToCart = () => {
     addToCart(product, quantity);
     setAddedSuccess(true);
-    setIsCartOpen(true);
     setTimeout(() => setAddedSuccess(false), 2000);
   };
 
@@ -405,21 +428,34 @@ export const ProductDetailPage: React.FC = () => {
           {/* Left: Gallery (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
             <div className="relative aspect-square bg-cream rounded-3xl overflow-hidden border border-line shadow-sm group">
-              <img
-                src={currentImage}
-                alt={product.name}
-                loading="eager"
-                // @ts-ignore
-                fetchPriority="high"
-                decoding="async"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (!target.src.endsWith('/logo.png')) {
-                    target.src = '/logo.png';
-                  }
-                }}
-                className="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105"
-              />
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                className="block w-full h-full cursor-zoom-in focus:outline-none"
+                aria-label="Увеличить фото товара"
+              >
+                <img
+                  src={currentImage}
+                  alt={product.name}
+                  loading="eager"
+                  // @ts-ignore
+                  fetchPriority="high"
+                  decoding="async"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    if (!target.src.endsWith('/logo.png')) {
+                      target.src = '/logo.png';
+                    }
+                  }}
+                  className="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+                />
+              </button>
+
+              {/* Subtle Zoom hint pill */}
+              <div className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-paper/85 backdrop-blur-sm border border-line text-[11px] font-medium text-ink/70 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <ZoomIn className="w-3.5 h-3.5 text-gold" />
+                <span>Увеличить</span>
+              </div>
 
               {/* Badges */}
               <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10">
@@ -668,12 +704,113 @@ export const ProductDetailPage: React.FC = () => {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               {relatedProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  isFavorite={isFavorite(p.id)}
+                  onToggleFavorite={toggleWishlist}
+                  onAddToCart={(prod) => addToCart(prod, 1)}
+                  onUpdateQuantity={updateQuantity}
+                  inCartCount={cartItems.find((i) => i.product.id === p.id)?.quantity || 0}
+                />
               ))}
             </div>
           </div>
         )}
       </div>
+
+      {/* Mobile Sticky Bottom Purchase Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-paper/95 backdrop-blur-md border-t border-line px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="flex items-center justify-between gap-3 max-w-xl mx-auto">
+          <div className="min-w-0">
+            {hasDiscount && (
+              <span className="text-[11px] text-ink/40 line-through block leading-none">
+                {formatKrw(product.oldPriceKrw!)}
+              </span>
+            )}
+            <span className="text-lg font-serif font-bold text-ink leading-tight">
+              {formatKrw(product.priceKrw)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="btn-gold h-11 px-6 rounded-full text-xs uppercase tracking-wider font-semibold flex items-center gap-2 shrink-0 cursor-pointer active:scale-95"
+          >
+            {addedSuccess ? (
+              <>
+                <Check className="w-4 h-4" />
+                <span>Добавлено</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-4 h-4" />
+                <span>В корзину</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Fullscreen Photo Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => setLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Просмотр фото товара"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Закрыть просмотр"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImageIdx((prev) => (prev - 1 + images.length) % images.length);
+                }}
+                className="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Предыдущее фото"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImageIdx((prev) => (prev + 1) % images.length);
+                }}
+                className="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Следующее фото"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
+
+          <img
+            src={currentImage}
+            alt={product.name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono">
+              {activeImageIdx + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

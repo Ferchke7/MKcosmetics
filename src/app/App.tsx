@@ -1,6 +1,6 @@
 import React from 'react';
 import { Routes, Route, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, CheckCircle2, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { catalogApi } from '../api/catalogApi';
 import { useCart } from '../hooks/useCart';
@@ -35,14 +35,20 @@ const PageLoader = () => (
 
 // Storefront Layout Wrapper
 const StorefrontLayout: React.FC = () => {
-  const { totalCount: cartCount, isOpen: isCartOpen, setIsOpen: setIsCartOpen } = useCart();
+  const {
+    totalCount: cartCount,
+    isOpen: isCartOpen,
+    setIsOpen: setIsCartOpen,
+    lastAddedToast,
+    dismissToast,
+  } = useCart();
   const { count: wishlistCount } = useWishlist();
   const location = useLocation();
 
-  // Scroll to top whenever route or search query changes
+  // Instant scroll to top on pathname change so navigation feels snappy
   React.useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname, location.search]);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
 
   // Global visitor tracker: records real visits with geo-location
   React.useEffect(() => {
@@ -94,12 +100,58 @@ const StorefrontLayout: React.FC = () => {
       {/* Global Shopping Cart Drawer */}
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
+      {/* Non-blocking Cart Toast Notification */}
+      {lastAddedToast && !isCartOpen && (
+        <div
+          key={lastAddedToast.id}
+          role="status"
+          aria-live="polite"
+          className={`fixed left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-40 bg-[#191A15]/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-gold/30 p-3 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200 ${
+            location.pathname.startsWith('/product/') ? 'bottom-36 lg:bottom-20' : 'bottom-20'
+          }`}
+        >
+          <img
+            src={lastAddedToast.photoUrl}
+            alt=""
+            className="w-10 h-10 rounded-xl object-cover bg-white shrink-0 border border-white/10"
+            onError={(e) => { (e.target as HTMLImageElement).src = '/logo.png'; }}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gold">
+              <CheckCircle2 className="w-3 h-3 shrink-0" />
+              <span>Добавлено в корзину</span>
+            </div>
+            <p className="text-xs text-white/90 truncate mt-0.5">{lastAddedToast.productName}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              dismissToast();
+              setIsCartOpen(true);
+            }}
+            className="shrink-0 px-2.5 py-1.5 rounded-full bg-gold hover:bg-gold-hover text-white text-[11px] font-semibold transition-colors cursor-pointer"
+          >
+            Открыть
+          </button>
+          <button
+            type="button"
+            onClick={dismissToast}
+            aria-label="Закрыть уведомление"
+            className="shrink-0 text-white/50 hover:text-white p-0.5 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Floating Quick Cart Action Button (visible when cart has items) */}
       {cartCount > 0 && (
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="fixed bottom-6 right-6 z-40 bg-[#191A15] hover:bg-kraft text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 transition-all transform hover:scale-105 border border-white/20 animate-in fade-in slide-in-from-bottom-4 cursor-pointer"
+          className={`fixed right-6 z-40 bg-[#191A15] hover:bg-kraft text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 transition-all transform hover:scale-105 border border-white/20 animate-in fade-in slide-in-from-bottom-4 cursor-pointer ${
+            location.pathname.startsWith('/product/') ? 'bottom-20 lg:bottom-6' : 'bottom-6'
+          }`}
           aria-label="Корзина"
         >
           <div className="relative">

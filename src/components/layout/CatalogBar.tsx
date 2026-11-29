@@ -90,7 +90,7 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
     });
   };
 
-  // Close dropdowns on outside click or touch
+  // Close dropdowns on outside click, Escape key, and focus search on "/" shortcut
   useEffect(() => {
     const handleDocClick = (e: MouseEvent | TouchEvent) => {
       if (barRef.current && !barRef.current.contains(e.target as Node)) {
@@ -98,11 +98,33 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
         setShowSuggestions(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveMenu(null);
+        setShowSuggestions(false);
+        searchInputRef.current?.blur();
+      } else if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !(document.activeElement instanceof HTMLInputElement) &&
+        !(document.activeElement instanceof HTMLTextAreaElement) &&
+        !(document.activeElement instanceof HTMLSelectElement)
+      ) {
+        e.preventDefault();
+        setActiveMenu(null);
+        setShowSuggestions(true);
+        searchInputRef.current?.focus();
+      }
+    };
     document.addEventListener('mousedown', handleDocClick);
     document.addEventListener('touchstart', handleDocClick);
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleDocClick);
       document.removeEventListener('touchstart', handleDocClick);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 

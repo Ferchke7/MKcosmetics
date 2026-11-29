@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart, Menu, X, Phone, Send, ShieldCheck, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { ShoppingBag, Heart, Menu, X, Phone, Send } from 'lucide-react';
 import { BRAND_CONFIG } from '../../core/constants/brand';
 import { InstagramIcon } from '../ui/InstagramIcon';
 
@@ -16,7 +16,21 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCart,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
+
+  // Close mobile drawer on Escape and lock body scroll while open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const navLinks = [
     { to: '/', label: 'Главная' },

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { catalogApi } from '../../api/catalogApi';
-import { HomeCatalogData } from '../../core/types/catalog';
+import { CatalogProduct } from '../../core/types/catalog';
 import { HeroSlider } from '../../components/sections/HeroSlider';
 import { FeatureBadgesBar } from '../../components/sections/FeatureBadgesBar';
 import { SpotlightRail } from '../../components/sections/SpotlightRail';
@@ -13,53 +14,59 @@ import { SEOHead } from '../../components/common/SEOHead';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 
-export const HomePage: React.FC = () => {
-  const [data, setData] = useState<HomeCatalogData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+const HomeCatalogSkeleton: React.FC = () => (
+  <section className="py-12 sm:py-16 bg-cream-soft border-b border-line" aria-busy="true">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-pulse">
+      <div className="space-y-2 pb-4 border-b border-line">
+        <div className="h-3 w-32 bg-line/60 rounded" />
+        <div className="h-8 w-56 bg-line/60 rounded" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5 bg-paper rounded-2xl border border-line p-6 space-y-4">
+          <div className="aspect-square w-full rounded-xl bg-line/40" />
+          <div className="h-3 w-24 bg-line/40 rounded" />
+          <div className="h-6 w-3/4 bg-line/40 rounded" />
+          <div className="h-10 w-full bg-line/40 rounded-full" />
+        </div>
+        <div className="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="bg-paper rounded-card border border-line p-3 space-y-3">
+              <div className="aspect-square w-full rounded-[10px] bg-line/40" />
+              <div className="h-3 w-1/3 bg-line/40 rounded" />
+              <div className="h-4 w-5/6 bg-line/40 rounded" />
+              <div className="h-6 w-1/2 bg-line/40 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+);
 
-  const { addToCart, items: cartItems, setIsOpen: setIsCartOpen } = useCart();
+export const HomePage: React.FC = () => {
+  const { addToCart, updateQuantity, items: cartItems } = useCart();
   const { isFavorite, toggleWishlist } = useWishlist();
 
-  const handleAddToCart = (product: any) => {
-    addToCart(product);
-    setIsCartOpen(true);
-  };
+  const { data, isLoading } = useQuery({
+    queryKey: ['catalog', 'home'],
+    queryFn: () => catalogApi.getHome(),
+    staleTime: 2 * 60 * 1000,
+  });
 
-  useEffect(() => {
-    let isMounted = true;
-    catalogApi.getHome()
-      .then((res) => {
-        if (isMounted) {
-          setData(res);
-          setIsLoading(false);
-        }
-      })
-      .catch((err) => {
-        console.error('Home load error:', err);
-        if (isMounted) setIsLoading(false);
-      });
-    return () => { isMounted = false; };
-  }, []);
+  const handleAddToCart = useCallback((product: CatalogProduct) => {
+    addToCart(product, 1);
+  }, [addToCart]);
 
-  const getInCartCount = (id: number) => {
+  const getInCartCount = useCallback((id: number) => {
     const found = cartItems.find((i) => i.product.id === id);
     return found ? found.quantity : 0;
-  };
+  }, [cartItems]);
 
-  if (isLoading || !data) {
-    return (
-      <div className="py-24 text-center">
-        <div className="w-10 h-10 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-xs uppercase tracking-wider text-muted font-semibold">Загрузка каталога...</p>
-      </div>
-    );
-  }
+  const firstBrand = data?.brandSpotlights?.[0];
+  const secondBrand = data?.brandSpotlights?.[1];
 
-  const firstBrand = data.brandSpotlights?.[0];
-  const secondBrand = data.brandSpotlights?.[1];
-
-  const hitsToDisplay = (data.hits && data.hits.length > 0) ? data.hits : (data.newArrivals || []);
-  const setsToDisplay = (data.sets && data.sets.length > 0) ? data.sets : (data.newArrivals && data.newArrivals.length > 4 ? data.newArrivals.slice(4) : data.newArrivals || []);
+  const hitsToDisplay = (data?.hits && data.hits.length > 0) ? data.hits : (data?.newArrivals || []);
+  const setsToDisplay = (data?.sets && data.sets.length > 0) ? data.sets : (data?.newArrivals && data.newArrivals.length > 4 ? data.newArrivals.slice(4) : data?.newArrivals || []);
 
   return (
     <div>
@@ -70,75 +77,85 @@ export const HomePage: React.FC = () => {
         canonical="https://mkkoreacosmetic.com/"
       />
 
-      {/* 1. Hero Luxury Slider */}
+      {/* 1. Hero Luxury Slider — renders immediately for optimal LCP */}
       <HeroSlider />
 
       {/* 1.5. Wellbeing X Feature Badges Bar */}
       <FeatureBadgesBar />
 
-      {/* 2. Spotlight: Hits / Хиты каталога */}
-      <SpotlightRail
-        eyebrow="Выбор MK Cosmetics"
-        title="Хиты продаж"
-        lead="То, что чаще всего заказывают повторно — проверенные формулы и топовые бестселлеры."
-        ritualText="Спрос · Доверие · Оригинал"
-        catalogLink="/catalog"
-        catalogLinkText="Все хиты"
-        products={hitsToDisplay}
-        watermarkText="Hits"
-        accentPosition="left"
-        onAddToCart={handleAddToCart}
-        isFavorite={isFavorite}
-        onToggleFavorite={toggleWishlist}
-        cartItemsCount={getInCartCount}
-      />
+      {isLoading || !data ? (
+        <HomeCatalogSkeleton />
+      ) : (
+        <>
+          {/* 2. Spotlight: Hits / Хиты каталога */}
+          <SpotlightRail
+            eyebrow="Выбор MK Cosmetics"
+            title="Хиты продаж"
+            lead="То, что чаще всего заказывают повторно — проверенные формулы и топовые бестселлеры."
+            ritualText="Спрос · Доверие · Оригинал"
+            catalogLink="/catalog"
+            catalogLinkText="Все хиты"
+            products={hitsToDisplay}
+            watermarkText="Hits"
+            accentPosition="left"
+            onAddToCart={handleAddToCart}
+            onUpdateQuantity={updateQuantity}
+            isFavorite={isFavorite}
+            onToggleFavorite={toggleWishlist}
+            cartItemsCount={getInCartCount}
+          />
 
-      {/* 3. Brand Spotlight Stage #1 */}
-      {firstBrand && (
-        <BrandStage
-          brand={firstBrand.brand}
-          brandSlug={firstBrand.slug}
-          count={firstBrand.count}
-          products={firstBrand.products}
-          onAddToCart={handleAddToCart}
-          isFavorite={isFavorite}
-          onToggleFavorite={toggleWishlist}
-          cartItemsCount={getInCartCount}
-        />
-      )}
+          {/* 3. Brand Spotlight Stage #1 */}
+          {firstBrand && (
+            <BrandStage
+              brand={firstBrand.brand}
+              brandSlug={firstBrand.slug}
+              count={firstBrand.count}
+              products={firstBrand.products}
+              onAddToCart={handleAddToCart}
+              onUpdateQuantity={updateQuantity}
+              isFavorite={isFavorite}
+              onToggleFavorite={toggleWishlist}
+              cartItemsCount={getInCartCount}
+            />
+          )}
 
-      {/* 4. Category Grid Navigation */}
-      <CategoryTiles categories={data.categories} />
+          {/* 4. Category Grid Navigation */}
+          <CategoryTiles categories={data.categories} />
 
-      {/* 5. Spotlight: Ready Sets / Наборы */}
-      <SpotlightRail
-        eyebrow="Комплексный уход"
-        title="Наборы и сеты"
-        lead="Готовые программы ухода от ведущих корейских брендов — удобный старт и выгода по сравнению с покупкой по отдельности."
-        ritualText="Комплект · Выгода · Уход"
-        catalogLink="/catalog?categorySlug=nabory-588136"
-        catalogLinkText="Все наборы"
-        products={setsToDisplay}
-        watermarkText="Sets"
-        accentPosition="right"
-        onAddToCart={handleAddToCart}
-        isFavorite={isFavorite}
-        onToggleFavorite={toggleWishlist}
-        cartItemsCount={getInCartCount}
-      />
+          {/* 5. Spotlight: Ready Sets / Наборы */}
+          <SpotlightRail
+            eyebrow="Комплексный уход"
+            title="Наборы и сеты"
+            lead="Готовые программы ухода от ведущих корейских брендов — удобный старт и выгода по сравнению с покупкой по отдельности."
+            ritualText="Комплект · Выгода · Уход"
+            catalogLink="/catalog?categorySlug=nabory-588136"
+            catalogLinkText="Все наборы"
+            products={setsToDisplay}
+            watermarkText="Sets"
+            accentPosition="right"
+            onAddToCart={handleAddToCart}
+            onUpdateQuantity={updateQuantity}
+            isFavorite={isFavorite}
+            onToggleFavorite={toggleWishlist}
+            cartItemsCount={getInCartCount}
+          />
 
-      {/* 6. Brand Spotlight Stage #2 */}
-      {secondBrand && (
-        <BrandStage
-          brand={secondBrand.brand}
-          brandSlug={secondBrand.slug}
-          count={secondBrand.count}
-          products={secondBrand.products}
-          onAddToCart={handleAddToCart}
-          isFavorite={isFavorite}
-          onToggleFavorite={toggleWishlist}
-          cartItemsCount={getInCartCount}
-        />
+          {/* 6. Brand Spotlight Stage #2 */}
+          {secondBrand && (
+            <BrandStage
+              brand={secondBrand.brand}
+              brandSlug={secondBrand.slug}
+              count={secondBrand.count}
+              products={secondBrand.products}
+              onAddToCart={handleAddToCart}
+              onUpdateQuantity={updateQuantity}
+              isFavorite={isFavorite}
+              onToggleFavorite={toggleWishlist}
+              cartItemsCount={getInCartCount}
+            />
+          )}
+        </>
       )}
 
       {/* 7. Wellbeing X: Our Story In Numbers */}

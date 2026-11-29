@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { catalogApi } from '../../api/catalogApi';
 import { ProductCard } from '../../components/product/ProductCard';
 import { FiltersSidebar } from '../../components/sections/FiltersSidebar';
@@ -24,11 +24,26 @@ export const CatalogPage: React.FC = () => {
   const { categorySlug: routeCategorySlug } = useParams<{ categorySlug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { addToCart, items: cartItems, setIsOpen: setIsCartOpen } = useCart();
+  const { addToCart, updateQuantity, items: cartItems } = useCart();
   const { isFavorite, toggleWishlist } = useWishlist();
 
   // Mobile filters drawer state
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // Escape key + body scroll lock for mobile filter drawer
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileFiltersOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileFiltersOpen]);
 
   // Read state from URL route params or search params
   const rawCategory = (routeCategorySlug && routeCategorySlug !== 'all')
@@ -71,17 +86,21 @@ export const CatalogPage: React.FC = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Query products with active filters
+  // Query products with active filters (keep previous data during page/filter transitions to prevent white flash)
   const {
     data: productsData,
     isLoading,
-    isFetching,
-    refetch,
+    isPlaceholderData,
   } = useQuery({
     queryKey: ['catalog', 'products', currentFilters],
     queryFn: () => catalogApi.getProducts(currentFilters),
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
+
+  const handleAddToCart = useCallback((p: CatalogProduct) => {
+    addToCart(p, 1);
+  }, [addToCart]);
 
   const products = productsData?.items || [];
   const totalItems = productsData?.total || 0;
@@ -248,14 +267,16 @@ export const CatalogPage: React.FC = () => {
             Фильтры {hasActiveFilters && '•'}
           </button>
 
-          {/* Active Filter Badges */}
-          <div className="hidden lg:flex flex-wrap items-center gap-2 text-xs">
+          {/* Active Filter Badges (visible on both mobile & desktop) */}
+          <div className="flex flex-wrap items-center gap-2 text-xs order-3 lg:order-none w-full lg:w-auto">
             {brandParam && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-cream border border-line font-medium text-ink">
                 Бренд: {brandParam}
                 <button
+                  type="button"
                   onClick={() => updateQuery({ brand: null })}
-                  className="hover:text-gold ml-1"
+                  className="hover:text-gold ml-1 cursor-pointer"
+                  aria-label="Сбросить бренд"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -263,10 +284,12 @@ export const CatalogPage: React.FC = () => {
             )}
             {categoryParam && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-cream border border-line font-medium text-ink">
-                {currentCategoryObj?.name || categoryParam}
+                {currentCategoryTitle}
                 <button
-                  onClick={() => updateQuery({ category: null })}
-                  className="hover:text-gold ml-1"
+                  type="button"
+                  onClick={() => updateQuery({ categorySlug: null, category: null })}
+                  className="hover:text-gold ml-1 cursor-pointer"
+                  aria-label="Сбросить категорию"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -276,8 +299,10 @@ export const CatalogPage: React.FC = () => {
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/30 font-medium">
                 Хиты
                 <button
+                  type="button"
                   onClick={() => updateQuery({ hit: null })}
-                  className="hover:text-ink ml-1"
+                  className="hover:text-ink ml-1 cursor-pointer"
+                  aria-label="Сбросить хиты"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -287,8 +312,10 @@ export const CatalogPage: React.FC = () => {
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-cream border border-line font-medium text-ink">
                 «{queryParam}»
                 <button
+                  type="button"
                   onClick={() => updateQuery({ q: null })}
-                  className="hover:text-gold ml-1"
+                  className="hover:text-gold ml-1 cursor-pointer"
+                  aria-label="Сбросить поиск"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -296,8 +323,9 @@ export const CatalogPage: React.FC = () => {
             )}
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={handleResetAll}
-                className="text-xs text-ink/50 hover:text-sale underline ml-2 transition-colors"
+                className="text-xs text-ink/50 hover:text-sale underline ml-1 transition-colors cursor-pointer"
               >
                 Сбросить все
               </button>
@@ -372,17 +400,19 @@ export const CatalogPage: React.FC = () => {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+                <div
+                  className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 transition-opacity duration-200 ${
+                    isPlaceholderData ? 'opacity-60' : 'opacity-100'
+                  }`}
+                >
                   {products.map((product, index) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       isFavorite={isFavorite(product.id)}
                       onToggleFavorite={toggleWishlist}
-                      onAddToCart={(p) => {
-                        addToCart(p, 1);
-                        setIsCartOpen(true);
-                      }}
+                      onAddToCart={handleAddToCart}
+                      onUpdateQuantity={updateQuantity}
                       inCartCount={cartItems.find((i) => i.product.id === product.id)?.quantity || 0}
                       priority={index < 8}
                     />

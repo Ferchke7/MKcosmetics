@@ -1,32 +1,65 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useCart } from '../../hooks/useCart';
 import { formatKrw } from '../ui/Price';
 import { adminService } from '../../services/admin/adminService';
-import { BRAND_CONFIG } from '../../core/constants/brand';
+import { BRAND_CONFIG, buildWhatsAppUrl } from '../../core/constants/brand';
 import {
   X,
   ShoppingBag,
   Plus,
   Minus,
   Trash2,
-  ArrowRight,
   CheckCircle2,
-  Truck,
-  Sparkles,
   Phone,
   User,
   MapPin,
   Loader2,
   Copy,
+  Check,
   Send,
   MessageCircle,
   Camera,
-  AlertCircle,
   Eye,
   ExternalLink,
 } from 'lucide-react';
-import { buildWhatsAppUrl } from '../../core/constants/brand';
+
+function extractProductPhotos(product: any): string[] {
+  if (!product) return ['/logo.png'];
+  const list: string[] = [];
+  if (Array.isArray(product.images)) {
+    for (const img of product.images) {
+      if (typeof img === 'string' && img.trim()) list.push(img);
+    }
+  }
+  if (list.length === 0 && Array.isArray(product.photos)) {
+    for (const ph of product.photos) {
+      if (typeof ph === 'string' && ph.trim()) {
+        list.push(ph);
+      } else if (ph && typeof ph === 'object') {
+        const url = ph.full || ph.w600 || ph.w300 || ph.w150;
+        if (typeof url === 'string' && url.trim()) list.push(url);
+      }
+    }
+  }
+  return list.length > 0 ? list : ['/logo.png'];
+}
+
+function getProductThumb(product: any): string {
+  if (!product) return '/logo.png';
+  if (Array.isArray(product.photos) && product.photos.length > 0) {
+    const p0 = product.photos[0];
+    if (typeof p0 === 'string' && p0.trim()) return p0;
+    if (p0 && typeof p0 === 'object') {
+      const u = p0.w150 || p0.w300 || p0.w600 || p0.full;
+      if (typeof u === 'string' && u.trim()) return u;
+    }
+  }
+  if (Array.isArray(product.images) && typeof product.images[0] === 'string' && product.images[0].trim()) {
+    return product.images[0];
+  }
+  return '/logo.png';
+}
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -40,7 +73,6 @@ const DELIVERY_OPTIONS = [
 ];
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
-  const navigate = useNavigate();
   const { items, totalAmountKrw, totalCount, updateQuantity, removeFromCart, clearCart } = useCart();
 
   const [step, setStep] = useState<'cart' | 'checkout' | 'success'>('cart');
@@ -51,10 +83,58 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
   const [comment, setComment] = useState('');
 
   const [previewProduct, setPreviewProduct] = useState<any | null>(null);
+  const [previewPhotoIdx, setPreviewPhotoIdx] = useState(0);
+  const [copiedOrderList, setCopiedOrderList] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [createdOrderNumber, setCreatedOrderNumber] = useState('');
+
+  // Lock body scroll & support Escape key (closes product preview first, then drawer)
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (previewProduct) {
+          setPreviewProduct(null);
+        } else {
+          if (step === 'success') {
+            setStep('cart');
+            setCreatedOrderNumber('');
+          }
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, previewProduct, step, onClose]);
+
+  const handleOpenPreview = (prod: any) => {
+    setPreviewPhotoIdx(0);
+    setPreviewProduct(prod);
+  };
+
+  const handleCopyOrderList = async () => {
+    const lines = items.map((i, idx) => {
+      const title = i.product.name || (i.product as any).title || 'Товар';
+      const brand = i.product.brand ? `[${i.product.brand}] ` : '';
+      return `${idx + 1}. ${brand}${title} × ${i.quantity} шт — ${formatKrw((i.product.priceKrw || 0) * i.quantity)}`;
+    });
+    const text = `Заказ MK KOREA COSMETIC (${totalCount} шт):\n${lines.join('\n')}\nИтого: ${formatKrw(totalAmountKrw)}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedOrderList(true);
+      setTimeout(() => setCopiedOrderList(false), 2200);
+    } catch {
+      // ignore
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -182,13 +262,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                       {/* Thumbnail: Click to view full */}
                       <button
                         type="button"
-                        onClick={() => setPreviewProduct(item.product)}
+                        onClick={() => handleOpenPreview(item.product)}
                         className="w-16 h-16 rounded-xl bg-cream border border-line/60 overflow-hidden flex-shrink-0 flex items-center justify-center relative cursor-pointer hover:border-gold transition-colors group/thumb"
                         title="Посмотреть товар целиком"
                       >
                         <img
-                          src={item.product.images?.[0] || (item.product as any).photos?.[0] || '/logo.png'}
+                          src={getProductThumb(item.product)}
                           alt={item.product.name || (item.product as any).title || 'Товар'}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            if (!target.src.endsWith('/logo.png')) target.src = '/logo.png';
+                          }}
                           className="w-full h-full object-contain p-1 group-hover/thumb:scale-105 transition-transform"
                         />
                         <div className="absolute inset-0 bg-black/10 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center transition-opacity">
@@ -207,8 +293,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                             ) : <span />}
                             <button
                               type="button"
-                              onClick={() => setPreviewProduct(item.product)}
-                              className="text-[10px] text-ink/40 hover:text-gold flex items-center gap-0.5"
+                              onClick={() => handleOpenPreview(item.product)}
+                              className="text-[10px] text-ink/40 hover:text-gold flex items-center gap-0.5 cursor-pointer"
                               title="Подробнее о товаре"
                             >
                               <Eye className="w-3 h-3" />
@@ -217,7 +303,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                           </div>
                           <button
                             type="button"
-                            onClick={() => setPreviewProduct(item.product)}
+                            onClick={() => handleOpenPreview(item.product)}
                             className="text-left text-xs font-medium text-ink hover:text-gold transition-colors line-clamp-1 leading-snug cursor-pointer"
                             title="Нажмите, чтобы посмотреть товар целиком"
                           >
@@ -469,6 +555,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                   </div>
                 </div>
 
+                {/* Copy Order Summary Button (helpful for wholesale/multi-item orders) */}
+                <button
+                  type="button"
+                  onClick={handleCopyOrderList}
+                  className="w-full py-2.5 px-4 rounded-full border border-line hover:border-gold bg-cream/60 hover:bg-cream text-ink text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  {copiedOrderList ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">Список заказа скопирован!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-gold" />
+                      <span>Скопировать список заказа</span>
+                    </>
+                  )}
+                </button>
+
                 {/* Direct Action Buttons: Telegram & WhatsApp (Clean link without text lists) */}
                 <div className="grid grid-cols-2 gap-2">
                   <a
@@ -551,29 +656,46 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Photos carousel / main photo */}
-            <div className="space-y-3">
-              <div className="w-full aspect-square rounded-2xl bg-cream border border-line overflow-hidden flex items-center justify-center p-2">
-                <img
-                  src={previewProduct.images?.[0] || (previewProduct as any).photos?.[0]?.full || (previewProduct as any).photos?.[0] || '/logo.png'}
-                  alt={previewProduct.name || previewProduct.title}
-                  className="w-full h-full object-contain"
-                />
-              </div>
+            {(() => {
+              const modalPhotos = extractProductPhotos(previewProduct);
+              const activeUrl = modalPhotos[previewPhotoIdx] || modalPhotos[0];
+              return (
+                <div className="space-y-3">
+                  <div className="w-full aspect-square rounded-2xl bg-cream border border-line overflow-hidden flex items-center justify-center p-2">
+                    <img
+                      src={activeUrl}
+                      alt={previewProduct.name || previewProduct.title}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (!target.src.endsWith('/logo.png')) target.src = '/logo.png';
+                      }}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
 
-              {/* Multiple photos if available */}
-              {previewProduct.images && previewProduct.images.length > 1 && (
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                  {previewProduct.images.map((imgUrl: string, idx: number) => (
-                    <div
-                      key={idx}
-                      className="w-16 h-16 rounded-xl bg-cream border border-line shrink-0 p-1 flex items-center justify-center overflow-hidden"
-                    >
-                      <img src={imgUrl} alt="" className="w-full h-full object-contain" />
+                  {/* Clickable multiple photos if available */}
+                  {modalPhotos.length > 1 && (
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                      {modalPhotos.map((imgUrl: string, idx: number) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setPreviewPhotoIdx(idx)}
+                          aria-label={`Фото ${idx + 1}`}
+                          className={`w-16 h-16 rounded-xl bg-cream border shrink-0 p-1 flex items-center justify-center overflow-hidden transition-all cursor-pointer ${
+                            idx === previewPhotoIdx
+                              ? 'border-gold ring-2 ring-gold/25'
+                              : 'border-line hover:border-gold/50 opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <img src={imgUrl} alt="" className="w-full h-full object-contain" />
+                        </button>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
 
             {/* Price & Stock */}
             <div className="flex items-center justify-between p-3.5 rounded-2xl bg-cream/70 border border-line">

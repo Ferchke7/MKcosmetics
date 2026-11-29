@@ -1,7 +1,13 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { CartItem, CatalogProduct } from '../core/types/catalog';
 
 const CART_STORAGE_KEY = 'mk_cart_krw_v3';
+
+export interface CartToastData {
+  id: number;
+  productName: string;
+  photoUrl: string;
+}
 
 export interface CartContextType {
   items: CartItem[];
@@ -15,6 +21,8 @@ export interface CartContextType {
   updateQuantity: (productId: number, qty: number) => void;
   removeFromCart: (productId: number) => void;
   clearCart: () => void;
+  lastAddedToast: CartToastData | null;
+  dismissToast: () => void;
 }
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -30,6 +38,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [isOpen, setIsOpen] = useState(false);
+  const [lastAddedToast, setLastAddedToast] = useState<CartToastData | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -39,17 +49,34 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [items]);
 
-  const addToCart = (product: CatalogProduct, qty = 1) => {
-    // Ensure product object has title/name and photos/images aliases
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setLastAddedToast(null);
+  }, []);
+
+  const addToCart = useCallback((product: CatalogProduct, qty = 1) => {
+    // Ensure product object has title/name and normalized string image URLs
     const images = Array.isArray(product.images) && product.images.length > 0
-      ? product.images
+      ? product.images.filter((u): u is string => typeof u === 'string' && u.length > 0)
       : Array.isArray(product.photos) && product.photos.length > 0
-      ? product.photos.map((p) => p.w300 || p.w600 || p.full).filter(Boolean)
+      ? product.photos
+          .map((p: any) => (typeof p === 'string' ? p : p?.w300 || p?.w600 || p?.full || p?.w150))
+          .filter((u): u is string => typeof u === 'string' && u.length > 0)
       : [];
 
+    const displayName = product.name || product.title || 'Товар';
     const normalizedProduct: CatalogProduct = {
       ...product,
-      name: product.name || product.title || 'Товар',
+      name: displayName,
       title: product.title || product.name || 'Товар',
       images,
       priceKrw: product.priceKrw || 0,
@@ -64,28 +91,44 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, { product: normalizedProduct, quantity: qty }];
     });
-  };
 
-  const updateQuantity = (productId: number, qty: number) => {
+    // Show non-blocking toast notification
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setLastAddedToast({
+      id: Date.now(),
+      productName: displayName,
+      photoUrl: images[0] || '/logo.png',
+    });
+    toastTimerRef.current = window.setTimeout(() => {
+      setLastAddedToast(null);
+      toastTimerRef.current = null;
+    }, 3200);
+  }, []);
+
+  const removeFromCart = useCallback((productId: number) => {
+    setItems((prev) => prev.filter((i) => i.product.id !== productId));
+  }, []);
+
+  const updateQuantity = useCallback((productId: number, qty: number) => {
     if (qty <= 0) {
-      removeFromCart(productId);
+      setItems((prev) => prev.filter((i) => i.product.id !== productId));
       return;
     }
     setItems((prev) =>
       prev.map((i) => (i.product.id === productId ? { ...i, quantity: qty } : i))
     );
-  };
+  }, []);
 
-  const removeFromCart = (productId: number) => {
-    setItems((prev) => prev.filter((i) => i.product.id !== productId));
-  };
-
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
-  const openCart = () => setIsOpen(true);
-  const closeCart = () => setIsOpen(false);
+  const openCart = useCallback(() => {
+    dismissToast();
+    setIsOpen(true);
+  }, [dismissToast]);
+
+  const closeCart = useCallback(() => setIsOpen(false), []);
 
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const totalAmountKrw = items.reduce(
@@ -107,6 +150,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateQuantity,
         removeFromCart,
         clearCart,
+        lastAddedToast,
+        dismissToast,
       }}
     >
       {children}
@@ -117,7 +162,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export function useCart(): CartContextType {
   const context = useContext(CartContext);
   if (!context) {
-    // Fallback if rendered outside provider so it never crashes
     return {
       items: [],
       totalCount: 0,
@@ -130,6 +174,8 @@ export function useCart(): CartContextType {
       updateQuantity: () => {},
       removeFromCart: () => {},
       clearCart: () => {},
+      lastAddedToast: null,
+      dismissToast: () => {},
     };
   }
   return context;

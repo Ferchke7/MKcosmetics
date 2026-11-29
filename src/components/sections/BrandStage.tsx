@@ -11,6 +11,7 @@ interface BrandStageProps {
   products: CatalogProduct[];
   description?: string;
   onAddToCart?: (p: CatalogProduct) => void;
+  onUpdateQuantity?: (productId: number, qty: number) => void;
   isFavorite?: (id: number) => boolean;
   onToggleFavorite?: (id: number) => void;
   cartItemsCount?: (id: number) => number;
@@ -23,6 +24,7 @@ export const BrandStage: React.FC<BrandStageProps> = ({
   products,
   description,
   onAddToCart,
+  onUpdateQuantity,
   isFavorite,
   onToggleFavorite,
   cartItemsCount,
@@ -71,6 +73,7 @@ export const BrandStage: React.FC<BrandStageProps> = ({
               isFavorite={isFavorite ? isFavorite(p.id) : false}
               onToggleFavorite={onToggleFavorite}
               onAddToCart={onAddToCart}
+              onUpdateQuantity={onUpdateQuantity}
               inCartCount={cartItemsCount ? cartItemsCount(p.id) : 0}
             />
           ))}

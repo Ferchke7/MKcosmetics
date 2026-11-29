@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, Heart } from 'lucide-react';
+import { ArrowRight, Heart, Plus, Minus } from 'lucide-react';
 import { CatalogProduct } from '../../core/types/catalog';
 import { ProductCard } from '../product/ProductCard';
 import { Price } from '../ui/Price';
@@ -16,6 +16,7 @@ interface SpotlightRailProps {
   watermarkText?: string;
   accentPosition?: 'left' | 'right';
   onAddToCart?: (p: CatalogProduct) => void;
+  onUpdateQuantity?: (productId: number, qty: number) => void;
   isFavorite?: (id: number) => boolean;
   onToggleFavorite?: (id: number) => void;
   cartItemsCount?: (id: number) => number;
@@ -32,6 +33,7 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
   watermarkText = 'Best',
   accentPosition = 'left',
   onAddToCart,
+  onUpdateQuantity,
   isFavorite,
   onToggleFavorite,
   cartItemsCount,
@@ -42,8 +44,14 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
 
   const featured = products[selectedIndex] || products[0];
   const sideProducts = products.filter((_, idx) => idx !== selectedIndex).slice(0, 4);
+  const featuredCount = cartItemsCount ? cartItemsCount(featured.id) : 0;
 
-  const featuredPhoto = featured.photos?.[0]?.w600 || featured.photos?.[0]?.full || '/placeholder.png';
+  const featuredPhoto =
+    featured.photos?.[0]?.w600 ||
+    featured.photos?.[0]?.full ||
+    featured.photos?.[0]?.w300 ||
+    featured.images?.[0] ||
+    '/logo.png';
 
   return (
     <section className="py-12 sm:py-16 bg-cream-soft border-b border-line">
@@ -90,6 +98,12 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
                   <img
                     src={featuredPhoto}
                     alt={featured.title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      if (!target.src.endsWith('/logo.png')) target.src = '/logo.png';
+                    }}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                   />
                 </Link>
@@ -129,13 +143,37 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
               <Price amount={featured.priceKrw} oldAmount={featured.oldPriceKrw} size="lg" />
 
               {onAddToCart && (
-                <button
-                  type="button"
-                  onClick={() => onAddToCart(featured)}
-                  className="btn-gold h-10 px-5 text-xs font-semibold"
-                >
-                  В корзину
-                </button>
+                featuredCount > 0 && onUpdateQuantity ? (
+                  <div className="h-10 rounded-full bg-gold text-white flex items-center gap-1 px-1.5 shadow-xs">
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQuantity(featured.id, featuredCount - 1)}
+                      className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
+                      aria-label="Уменьшить количество"
+                    >
+                      <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    </button>
+                    <span className="min-w-[1.5rem] text-center text-xs font-bold font-mono">
+                      {featuredCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQuantity(featured.id, featuredCount + 1)}
+                      className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
+                      aria-label="Увеличить количество"
+                    >
+                      <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onAddToCart(featured)}
+                    className="btn-gold h-10 px-5 text-xs font-semibold cursor-pointer active:scale-95"
+                  >
+                    В корзину
+                  </button>
+                )
               )}
             </div>
 
@@ -146,7 +184,7 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className={`h-1.5 rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
                     selectedIndex === idx ? 'w-6 bg-gold' : 'w-2 bg-line hover:bg-muted'
                   }`}
                   aria-label={`Выбрать акцент ${idx + 1}`}
@@ -168,6 +206,7 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
                 isFavorite={isFavorite ? isFavorite(p.id) : false}
                 onToggleFavorite={onToggleFavorite}
                 onAddToCart={onAddToCart}
+                onUpdateQuantity={onUpdateQuantity}
                 inCartCount={cartItemsCount ? cartItemsCount(p.id) : 0}
               />
             ))}
