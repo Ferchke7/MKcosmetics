@@ -205,6 +205,29 @@ export interface AdminVisitorLog {
   visitedAt: string;
 }
 
+export interface VisitorLogsQuery {
+  page?: number;
+  pageSize?: number;
+  country?: string;
+  device?: 'all' | 'mobile' | 'desktop' | 'bot';
+  q?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: 'visited_at' | 'ip' | 'country_code' | 'city' | 'path';
+  sortDir?: 'asc' | 'desc';
+}
+
+export interface AdminVisitorLogsPage {
+  logs: AdminVisitorLog[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  uniqueIps: number;
+  todayVisits: number;
+  botVisits: number;
+}
+
 export interface AdminStats {
   totalProducts: number;
   totalVisits: number;
@@ -296,7 +319,7 @@ export const adminService = {
     return data.data || data;
   },
 
-  // Real Visitor Logs
+  // Real Visitor Logs (legacy helper)
   async getVisitorLogs(token: string, limit: number = 100): Promise<AdminVisitorLog[]> {
     const res = await fetch(`${API_BASE}/admin/visitors?limit=${limit}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -306,6 +329,54 @@ export const adminService = {
       throw new Error(data.error || 'Ошибка загрузки логов посетителей');
     }
     return data.logs || (Array.isArray(data) ? data : []);
+  },
+
+  // Real Visitor Logs with Server-Side Pagination, Filters & Sorting
+  async getVisitorLogsPaged(
+    token: string,
+    query: VisitorLogsQuery = {}
+  ): Promise<AdminVisitorLogsPage> {
+    const params = new URLSearchParams();
+    if (query.page && query.page > 0) params.set('page', String(query.page));
+    if (query.pageSize && query.pageSize > 0) params.set('pageSize', String(query.pageSize));
+    if (query.country && query.country !== 'all') params.set('country', query.country);
+    if (query.device && query.device !== 'all') params.set('device', query.device);
+    if (query.q && query.q.trim()) params.set('q', query.q.trim());
+    if (query.dateFrom) params.set('dateFrom', query.dateFrom);
+    if (query.dateTo) params.set('dateTo', query.dateTo);
+    if (query.sortBy) params.set('sortBy', query.sortBy);
+    if (query.sortDir) params.set('sortDir', query.sortDir);
+
+    const res = await fetch(`${API_BASE}/admin/visitors?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Ошибка загрузки логов посетителей');
+    }
+
+    const logs: AdminVisitorLog[] = Array.isArray(data.logs)
+      ? data.logs
+      : Array.isArray(data)
+      ? data
+      : [];
+    const total = typeof data.total === 'number' ? data.total : logs.length;
+    const pageSize = typeof data.pageSize === 'number' && data.pageSize > 0 ? data.pageSize : query.pageSize || 25;
+    const totalPages =
+      typeof data.totalPages === 'number' && data.totalPages > 0
+        ? data.totalPages
+        : Math.max(1, Math.ceil(total / pageSize));
+
+    return {
+      logs,
+      total,
+      page: typeof data.page === 'number' && data.page > 0 ? data.page : query.page || 1,
+      pageSize,
+      totalPages,
+      uniqueIps: typeof data.uniqueIps === 'number' ? data.uniqueIps : 0,
+      todayVisits: typeof data.todayVisits === 'number' ? data.todayVisits : 0,
+      botVisits: typeof data.botVisits === 'number' ? data.botVisits : 0,
+    };
   },
 
   // File Upload (Payment Receipts / Product Images)

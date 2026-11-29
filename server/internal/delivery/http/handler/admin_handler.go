@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"mkcosmetics/server/internal/domain/entity"
+	"mkcosmetics/server/internal/domain/repository"
 	"mkcosmetics/server/internal/usecase"
 )
 
@@ -100,23 +101,64 @@ func (h *AdminHandler) DeleteProduct(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *AdminHandler) GetVisitorLogs(w http.ResponseWriter, r *http.Request) {
-	limitStr := r.URL.Query().Get("limit")
-	limit, _ := strconv.Atoi(limitStr)
-	if limit <= 0 {
-		limit = 100
+	q := r.URL.Query()
+
+	page, _ := strconv.Atoi(q.Get("page"))
+	if page < 1 {
+		page = 1
 	}
 
-	logs, err := h.adminUC.GetVisitorLogs(r.Context(), limit)
+	pageSize, _ := strconv.Atoi(q.Get("pageSize"))
+	if pageSize <= 0 {
+		// Backwards compatibility with legacy ?limit=100
+		pageSize, _ = strconv.Atoi(q.Get("limit"))
+	}
+	if pageSize <= 0 {
+		pageSize = 25
+	}
+	if pageSize > 500 {
+		pageSize = 500
+	}
+
+	search := q.Get("q")
+	if search == "" {
+		search = q.Get("search")
+	}
+
+	filter := repository.VisitorLogFilter{
+		Page:        page,
+		PageSize:    pageSize,
+		CountryCode: q.Get("country"),
+		Device:      q.Get("device"),
+		Search:      search,
+		DateFrom:    q.Get("dateFrom"),
+		DateTo:      q.Get("dateTo"),
+		SortBy:      q.Get("sortBy"),
+		SortDir:     q.Get("sortDir"),
+	}
+
+	result, err := h.adminUC.GetVisitorLogsPaged(r.Context(), filter)
 	if err != nil {
-		http.Error(w, `{"error":"failed to fetch logs: `+err.Error()+`"}`, http.StatusInternalServerError)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"success": false,
+			"error":   "failed to fetch logs: " + err.Error(),
+		})
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
-		"success": true,
-		"logs":    logs,
-		"total":   len(logs),
+		"success":     true,
+		"logs":        result.Logs,
+		"total":       result.Total,
+		"page":        result.Page,
+		"pageSize":    result.PageSize,
+		"totalPages":  result.TotalPages,
+		"uniqueIps":   result.UniqueIPs,
+		"todayVisits": result.TodayVisits,
+		"botVisits":   result.BotVisits,
 	})
 }
 

@@ -106,3 +106,7 @@ func (uc *AdminUseCase) DeleteProduct(ctx context.Context, id string) error {
 func (uc *AdminUseCase) GetVisitorLogs(ctx context.Context, limit int) ([]entity.VisitorLog, error) {
 	return uc.visitorRepo.GetRecentLogs(ctx, limit)
 }
+
+func (uc *AdminUseCase) GetVisitorLogsPaged(ctx context.Context, filter repository.VisitorLogFilter) (*repository.VisitorLogsPage, error) {
+	return uc.visitorRepo.GetLogsPaged(ctx, filter)
+}

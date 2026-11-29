@@ -314,6 +314,9 @@ func (db *DB) migrate() error {
 	CREATE INDEX IF NOT EXISTS idx_cat_prod_slug ON catalog_products(slug);
 	CREATE INDEX IF NOT EXISTS idx_cat_prod_flags ON catalog_products(is_hidden, archived, in_stock);
 	CREATE INDEX IF NOT EXISTS idx_cat_sync_date ON catalog_sync_log(created_at DESC);
+	CREATE INDEX IF NOT EXISTS idx_visitor_logs_visited_at ON visitor_logs(visited_at DESC);
+	CREATE INDEX IF NOT EXISTS idx_visitor_logs_country ON visitor_logs(country_code, visited_at DESC);
+	CREATE INDEX IF NOT EXISTS idx_visitor_logs_ip ON visitor_logs(ip);
 	`
 	if _, err := db.Exec(indexes); err != nil {
 		return fmt.Errorf("failed to create indexes: %w", err)
