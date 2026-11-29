@@ -29,6 +29,9 @@ func main() {
 	channelUsername := getEnv("TELEGRAM_CHANNEL", "mkcosmetkor")
 	staticDir := getEnv("STATIC_DIR", "./dist")
 	jwtSecret := getEnv("JWT_SECRET", "mkcosmetics-secret-key-2026-auth")
+	if os.Getenv("JWT_SECRET") == "" {
+		log.Println("⚠️  WARNING: JWT_SECRET env var is not set — using default fallback. Set a strong random JWT_SECRET in production!")
+	}
 
 	// 2. Initialize Database (Pure Go SQLite + WAL)
 	db, err := sqlite.NewDB(dbPath)
@@ -125,13 +128,15 @@ func main() {
 	defer cancel()
 	catalogUC.StartBackgroundWorker(ctx, 30*time.Minute)
 
-	// 9. HTTP Server with Graceful Shutdown
+	// 9. HTTP Server with Slowloris protection & Graceful Shutdown
 	srv := &http.Server{
-		Addr:         ":" + port,
-		Handler:      r,
-		ReadTimeout:  10 * time.Minute,
-		WriteTimeout: 10 * time.Minute,
-		IdleTimeout:  10 * time.Minute,
+		Addr:              ":" + port,
+		Handler:           r,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       5 * time.Minute,
+		WriteTimeout:      5 * time.Minute,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    1 << 20, // 1MB header cap
 	}
 
 	// Listen for OS signals in a separate goroutine

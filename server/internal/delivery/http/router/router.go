@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -45,15 +46,23 @@ func NewRouter(
 	r := chi.NewRouter()
 
 	// Global Middlewares
+	// Micro-WAF runs first to drop scanner junk (wp-login, .env, SQLi probes) before compression/routing
+	r.Use(appMiddleware.MicroWAF)
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Compress(5))
 
-	// CORS Setup
+	// Strict CORS Setup (restricted to storefront domain + local dev)
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   []string{"*"},
+		AllowedOrigins: []string{
+			"https://mkkoreacosmetic.com",
+			"https://www.mkkoreacosmetic.com",
+			"http://localhost:5173",
+			"http://localhost:3001",
+			"http://127.0.0.1:5173",
+		},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "X-Country-Code", "CF-IPCountry"},
 		ExposedHeaders:   []string{"Link", "Content-Disposition"},
@@ -61,9 +70,10 @@ func NewRouter(
 		MaxAge:           300,
 	}))
 
-	// Security & Permissions Policy Middleware
+	// Security, HSTS & Permissions Policy Middleware
 	r.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 			w.Header().Set("Content-Security-Policy", "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src * data: blob:; media-src * data: blob:; connect-src *;")
 			w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
 			w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -72,6 +82,12 @@ func NewRouter(
 			next.ServeHTTP(w, r)
 		})
 	})
+
+	// Tiered per-IP Rate Limiters (lightweight in-memory, <2MB RAM)
+	apiLimiter := appMiddleware.NewRateLimiter(180, time.Minute, "Слишком много запросов к API. Повторите через минуту.")
+	loginLimiter := appMiddleware.NewRateLimiter(5, time.Minute, "Слишком много попыток входа. Подождите 1 минуту.")
+	orderLimiter := appMiddleware.NewRateLimiter(5, 5*time.Minute, "Слишком много заказов с одного IP. Попробуйте через пару минут.")
+	visitorLimiter := appMiddleware.NewRateLimiter(30, time.Minute, "Превышен лимит запросов.")
 
 	// Static Uploads Serving with 30-Day Browser & CDN Caching
 	uploadDir := filepath.Join("data", "uploads")
@@ -98,13 +114,14 @@ func NewRouter(
 
 	// API Routes
 	r.Route("/api", func(api chi.Router) {
+		api.Use(apiLimiter.Middleware)
 		api.Get("/health", healthHandler.HealthCheck)
 
-		// Public Telegram Webhook & Feed
+		// Public Telegram Webhook & Feed (Sync protected behind admin auth!)
 		api.Route("/telegram", func(tg chi.Router) {
 			tg.Get("/feed", feedHandler.GetFeed)
-			tg.Post("/sync", feedHandler.Sync)
-			tg.Post("/webhook", telegramHandler.HandleWebhook)
+			tg.With(authMiddleware.RequireAuth).Post("/sync", feedHandler.Sync)
+			tg.With(appMiddleware.MaxBodyBytes(1<<20)).Post("/webhook", telegramHandler.HandleWebhook)
 		})
 
 		// Public Beauty Articles Magazine (From Telegram)
@@ -115,7 +132,7 @@ func NewRouter(
 		})
 
 		api.Route("/visitor", func(v chi.Router) {
-			v.Post("/track", visitorHandler.Track)
+			v.With(visitorLimiter.Middleware, appMiddleware.MaxBodyBytes(64<<10)).Post("/track", visitorHandler.Track)
 			v.Get("/stats", visitorHandler.GetStats)
 		})
 
@@ -129,28 +146,29 @@ func NewRouter(
 			c.Get("/delivery", catalogHandler.GetDeliveryOptions)
 		})
 
-		// Public Orders & Tracking
+		// Public Orders & Tracking (rate-limited & body-size capped against spam/OOM)
 		api.Route("/orders", func(o chi.Router) {
-			o.Post("/", orderHandler.CreateOrder)
+			o.With(orderLimiter.Middleware, appMiddleware.MaxBodyBytes(1<<20)).Post("/", orderHandler.CreateOrder)
 			o.Get("/track/{orderNumber}", orderHandler.TrackOrder)
 		})
 
 		// Public Product Variants query
 		api.Get("/variants", variantHandler.GetAll)
 
-		// Authentication Routes (100% Open Source JWT Auth)
+		// Authentication Routes (strict brute-force protection: 5 req/min per IP)
 		api.Route("/auth", func(a chi.Router) {
-			a.Post("/login", authHandler.Login)
+			a.With(loginLimiter.Middleware, appMiddleware.MaxBodyBytes(64<<10)).Post("/login", authHandler.Login)
 			a.Group(func(protected chi.Router) {
 				protected.Use(authMiddleware.RequireAuth)
 				protected.Get("/me", authHandler.Me)
-				protected.Post("/change-password", authHandler.ChangePassword)
+				protected.With(appMiddleware.MaxBodyBytes(64<<10)).Post("/change-password", authHandler.ChangePassword)
 			})
 		})
 
 		// Protected Admin, CRM, HRM & ERP Routes
 		api.Route("/admin", func(admin chi.Router) {
 			admin.Use(authMiddleware.RequireAuth)
+			admin.Use(appMiddleware.MaxBodyBytes(32 << 20)) // 32MB ceiling for Excel/photo uploads
 
 			admin.Get("/stats", adminHandler.GetDashboard)
 			admin.Get("/visitors", adminHandler.GetVisitorLogs)
