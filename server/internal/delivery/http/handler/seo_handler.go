@@ -5,11 +5,16 @@ import (
 	"encoding/xml"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
 	"mkcosmetics/server/internal/domain/repository"
 )
+
+func encodeURIComponent(s string) string {
+	return strings.ReplaceAll(url.QueryEscape(s), "+", "%20")
+}
 
 type SEOHandler struct {
 	catalogRepo repository.CatalogRepository
@@ -237,16 +242,22 @@ func (h *SEOHandler) GetSitemapBrandsXML(w http.ResponseWriter, r *http.Request)
 
 	brands, err := h.catalogRepo.GetBrands(ctx)
 	if err == nil {
+		seen := make(map[string]struct{}, len(brands))
 		for _, b := range brands {
-			if b.Name == "" && b.Slug == "" {
+			brandName := strings.TrimSpace(b.Name)
+			if brandName == "" {
+				brandName = strings.TrimSpace(b.Slug)
+			}
+			if brandName == "" {
 				continue
 			}
-			brandName := b.Name
-			if brandName == "" {
-				brandName = b.Slug
+			key := strings.ToLower(brandName)
+			if _, exists := seen[key]; exists {
+				continue
 			}
+			seen[key] = struct{}{}
 			urlSet.URLs = append(urlSet.URLs, SitemapURL{
-				Loc:        fmt.Sprintf("%s/catalog?brand=%s", baseURL, brandName),
+				Loc:        fmt.Sprintf("%s/catalog?brand=%s", baseURL, encodeURIComponent(brandName)),
 				LastMod:    today,
 				ChangeFreq: "daily",
 				Priority:   "0.8",
@@ -290,7 +301,7 @@ func (h *SEOHandler) GetSitemapProductsXML(w http.ResponseWriter, r *http.Reques
 			}
 
 			productURL := SitemapURL{
-				Loc:        fmt.Sprintf("%s/product/%s", baseURL, p.Slug),
+				Loc:        fmt.Sprintf("%s/product/%s", baseURL, url.PathEscape(strings.TrimSpace(p.Slug))),
 				LastMod:    lastMod,
 				ChangeFreq: "weekly",
 				Priority:   "0.8",

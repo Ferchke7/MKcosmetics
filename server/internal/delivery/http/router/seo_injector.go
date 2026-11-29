@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -99,26 +100,46 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if path == "/catalog" {
+		query := r.URL.Query()
+
 		// Clean search template crawl trap
-		q := r.URL.Query().Get("q")
+		q := query.Get("q")
 		if q == "{search_term_string}" || strings.Contains(q, "search_term_string") {
 			http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
 			return true
 		}
 
-		rawBrand := r.URL.Query().Get("brand")
-		trimmedBrand := strings.TrimSpace(rawBrand)
-		if rawBrand != "" && rawBrand != trimmedBrand {
-			values := r.URL.Query()
-			values.Set("brand", trimmedBrand)
-			http.Redirect(w, r, "/catalog?"+values.Encode(), http.StatusMovedPermanently)
+		// Legacy ?category=... -> 301 Permanent Redirect to canonical ?categorySlug=...
+		if query.Has("category") && !query.Has("categorySlug") {
+			legacyCat := strings.TrimSpace(query.Get("category"))
+			if legacyCat != "" {
+				http.Redirect(w, r, "/catalog?categorySlug="+encodeURIComponent(legacyCat), http.StatusMovedPermanently)
+			} else {
+				http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
+			}
 			return true
 		}
 
-		cat := r.URL.Query().Get("categorySlug")
-		if cat == "" {
-			cat = r.URL.Query().Get("category")
+		// Empty ?brand parameter (e.g. /catalog?brand) -> 301 to /catalog
+		if query.Has("brand") && strings.TrimSpace(query.Get("brand")) == "" {
+			http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
+			return true
 		}
+
+		// Dead ?discount=true parameter without brand/category -> 301 to /catalog
+		if query.Has("discount") && !query.Has("brand") && !query.Has("categorySlug") {
+			http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
+			return true
+		}
+
+		rawBrand := query.Get("brand")
+		trimmedBrand := strings.TrimSpace(rawBrand)
+		if rawBrand != "" && rawBrand != trimmedBrand {
+			http.Redirect(w, r, "/catalog?brand="+encodeURIComponent(trimmedBrand), http.StatusMovedPermanently)
+			return true
+		}
+
+		cat := strings.TrimSpace(query.Get("categorySlug"))
 
 		// If internal search query is active, serve noindex to prevent crawl trap
 		if q != "" {
@@ -179,6 +200,10 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_, _ = w.Write(rendered)
 	return true
+}
+
+func encodeURIComponent(s string) string {
+	return strings.ReplaceAll(url.QueryEscape(s), "+", "%20")
 }
 
 func formatNumber(n int64) string {
@@ -625,11 +650,11 @@ func (inj *SEOInjector) injectCatalogSEO(baseHTML []byte, brand, category string
 	if brand != "" {
 		titleText = fmt.Sprintf("%s — корейская косметика оптом и в розницу со склада в Южной Корее | MK KOREA COSMETIC", brand)
 		descText = fmt.Sprintf("Купить оригинальную косметику %s напрямую из Кореи. 100%% оригинал со склада в Южной Корее, оптовые и розничные поставки по СНГ.", brand)
-		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?brand=%s", brand)
+		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?brand=%s", encodeURIComponent(brand))
 	} else if category != "" {
 		titleText = fmt.Sprintf("Корейская косметика %s — каталог со склада в Южной Корее | MK KOREA COSMETIC", category)
 		descText = fmt.Sprintf("Каталог средств %s от ведущих корейских брендов. Доставка напрямую из Южной Кореи со склада в Россию, Казахстан, Узбекистан и СНГ.", category)
-		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?categorySlug=%s", category)
+		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?categorySlug=%s", encodeURIComponent(category))
 	}
 
 	metaTags := fmt.Sprintf(`

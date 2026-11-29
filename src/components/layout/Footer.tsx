@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/catalog?categorySlug=nabory-588136" className="hover:text-gold transition-colors">Наборы ухода</Link></li>
               <li><Link to="/catalog?categorySlug=maski-588137" className="hover:text-gold transition-colors">Маски для лица</Link></li>
               <li><Link to="/catalog?categorySlug=ochishchenie-588146" className="hover:text-gold transition-colors">Очищение</Link></li>
-              <li><Link to="/catalog?discount=true" className="text-sale hover:underline font-semibold">Специальные скидки</Link></li>
+              <li><Link to="/catalog?categorySlug=probniki-686456" className="text-sale hover:underline font-semibold">Пробники и миниатюры</Link></li>
             </ul>
             <div className="pt-2 border-t border-paper/10">
               <div className="text-[11px] uppercase tracking-wider text-gold font-semibold mb-1.5">Популярные бренды</div>
@@ -128,7 +128,7 @@ export const Footer: React.FC = () => {
                 <span>•</span>
                 <Link to="/catalog?brand=O%20HUI" className="hover:text-gold transition-colors">O HUI</Link>
                 <span>•</span>
-                <Link to="/catalog?brand=SU:M37" className="hover:text-gold transition-colors">SU:M37</Link>
+                <Link to="/catalog?brand=SU%3AM37" className="hover:text-gold transition-colors">SU:M37</Link>
                 <span>•</span>
                 <Link to="/catalog?brand=HERA" className="hover:text-gold transition-colors">HERA</Link>
               </div>
