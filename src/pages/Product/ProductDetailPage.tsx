@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { catalogApi } from '../../api/catalogApi';
@@ -45,6 +45,10 @@ export const ProductDetailPage: React.FC = () => {
   const [shareDropdownOpen, setShareDropdownOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
+  const galleryTouchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const gallerySwipedRef = useRef(false);
+  const imagesCountRef = useRef(1);
+
   // Fetch product by slug
   const {
     data: productData,
@@ -86,6 +90,12 @@ export const ProductDetailPage: React.FC = () => {
       if (e.key === 'Escape') {
         if (lightboxOpen) setLightboxOpen(false);
         if (shareDropdownOpen) setShareDropdownOpen(false);
+      } else if (lightboxOpen && imagesCountRef.current > 1) {
+        if (e.key === 'ArrowRight') {
+          setActiveImageIdx((prev) => (prev + 1) % imagesCountRef.current);
+        } else if (e.key === 'ArrowLeft') {
+          setActiveImageIdx((prev) => (prev - 1 + imagesCountRef.current) % imagesCountRef.current);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -99,7 +109,7 @@ export const ProductDetailPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-[#FDFBF7] py-16 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 animate-pulse">
-          <div className="aspect-square bg-line/40 rounded-3xl" />
+          <div className="aspect-[4/5] bg-line/40 rounded-3xl" />
           <div className="space-y-6">
             <div className="h-4 w-28 bg-line/40 rounded" />
             <div className="h-8 w-3/4 bg-line/40 rounded" />
@@ -134,12 +144,49 @@ export const ProductDetailPage: React.FC = () => {
     );
   }
 
-  const images = (product.images && product.images.length > 0)
-    ? product.images
-    : (product.photos && product.photos.length > 0)
-      ? product.photos.map((p) => p.full || p.w600 || p.w300)
+  const images = (product.photos && product.photos.length > 0)
+    ? product.photos.map((p) => p.full || p.w600 || p.w300).filter(Boolean)
+    : (product.images && product.images.length > 0)
+      ? product.images.filter(Boolean)
       : ['/logo.png'];
+  if (images.length === 0) images.push('/logo.png');
+  imagesCountRef.current = images.length;
+
   const currentImage = images[activeImageIdx] || images[0] || '/logo.png';
+
+  const handlePrevImage = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setActiveImageIdx((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleNextImage = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setActiveImageIdx((prev) => (prev + 1) % images.length);
+  };
+
+  const handleGalleryTouchStart = (e: React.TouchEvent) => {
+    if (images.length <= 1 || e.touches.length !== 1) return;
+    galleryTouchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+    gallerySwipedRef.current = false;
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent) => {
+    if (images.length <= 1 || !galleryTouchStartRef.current || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - galleryTouchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - galleryTouchStartRef.current.y;
+    galleryTouchStartRef.current = null;
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      gallerySwipedRef.current = true;
+      if (dx < 0) handleNextImage();
+      else handlePrevImage();
+      window.setTimeout(() => {
+        gallerySwipedRef.current = false;
+      }, 250);
+    }
+  };
   const hasDiscount = product.oldPriceKrw && product.oldPriceKrw > product.priceKrw;
   const discountPercent = hasDiscount
     ? Math.round(((product.oldPriceKrw! - product.priceKrw) / product.oldPriceKrw!) * 100)
@@ -427,11 +474,17 @@ export const ProductDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
           {/* Left: Gallery (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="relative aspect-square bg-cream rounded-3xl overflow-hidden border border-line shadow-sm group">
+            <div
+              className="relative aspect-[4/5] bg-white rounded-3xl overflow-hidden border border-line shadow-sm group touch-pan-y select-none"
+              onTouchStart={handleGalleryTouchStart}
+              onTouchEnd={handleGalleryTouchEnd}
+            >
               <button
                 type="button"
-                onClick={() => setLightboxOpen(true)}
-                className="block w-full h-full cursor-zoom-in focus:outline-none"
+                onClick={() => {
+                  if (!gallerySwipedRef.current) setLightboxOpen(true);
+                }}
+                className="block w-full h-full cursor-zoom-in focus:outline-none p-3 sm:p-5"
                 aria-label="Увеличить фото товара"
               >
                 <img
@@ -441,24 +494,52 @@ export const ProductDetailPage: React.FC = () => {
                   // @ts-ignore
                   fetchPriority="high"
                   decoding="async"
+                  draggable={false}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     if (!target.src.endsWith('/logo.png')) {
                       target.src = '/logo.png';
                     }
                   }}
-                  className="w-full h-full object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </button>
 
+              {/* Prev / Next Gallery Arrows */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Предыдущее фото"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paper/90 hover:bg-paper border border-line text-ink hover:text-gold flex items-center justify-center shadow-sm transition-all cursor-pointer active:scale-90 z-10"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Следующее фото"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-paper/90 hover:bg-paper border border-line text-ink hover:text-gold flex items-center justify-center shadow-sm transition-all cursor-pointer active:scale-90 z-10"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+
+                  {/* Counter Pill & Mobile Dots */}
+                  <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-ink/75 text-white text-[11px] font-mono z-10 pointer-events-none">
+                    {activeImageIdx + 1} / {images.length}
+                  </div>
+                </>
+              )}
+
               {/* Subtle Zoom hint pill */}
-              <div className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-paper/85 backdrop-blur-sm border border-line text-[11px] font-medium text-ink/70 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-paper/90 backdrop-blur-sm border border-line text-[11px] font-medium text-ink/70 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <ZoomIn className="w-3.5 h-3.5 text-gold" />
                 <span>Увеличить</span>
               </div>
 
               {/* Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10">
+              <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10 pointer-events-none">
                 {product.isHit && (
                   <span className="px-3 py-1 bg-ink text-paper text-[10px] font-bold uppercase tracking-wider rounded-full shadow-sm">
                     ХИТ
@@ -473,8 +554,9 @@ export const ProductDetailPage: React.FC = () => {
 
               {/* Wishlist button */}
               <button
+                type="button"
                 onClick={() => toggleWishlist(product.id)}
-                className={`absolute top-4 right-4 w-10 h-10 rounded-full border border-line bg-paper/90 backdrop-blur-sm flex items-center justify-center transition-all shadow-sm ${
+                className={`absolute top-4 right-4 w-10 h-10 rounded-full border border-line bg-paper/90 backdrop-blur-sm flex items-center justify-center transition-all shadow-sm cursor-pointer z-10 ${
                   isFav ? 'text-sale border-sale/40' : 'text-ink/60 hover:text-sale'
                 }`}
                 title="В избранное"
@@ -485,20 +567,24 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Thumbnails */}
             {images.length > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-2 no-scrollbar">
                 {images.map((img, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => setActiveImageIdx(idx)}
-                    className={`relative w-20 h-20 rounded-2xl overflow-hidden bg-cream border transition-all flex-shrink-0 ${
+                    aria-label={`Выбрать фото ${idx + 1}`}
+                    className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-2xl overflow-hidden bg-white border transition-all flex-shrink-0 cursor-pointer ${
                       idx === activeImageIdx
-                        ? 'border-gold ring-2 ring-gold/20'
+                        ? 'border-gold ring-2 ring-gold/25'
                         : 'border-line hover:border-gold/50 opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img
                       src={img}
                       alt={`${product.name} ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain p-1"
                     />
                   </button>
@@ -755,8 +841,10 @@ export const ProductDetailPage: React.FC = () => {
       {/* Fullscreen Photo Lightbox Modal */}
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150 touch-pan-y"
           onClick={() => setLightboxOpen(false)}
+          onTouchStart={handleGalleryTouchStart}
+          onTouchEnd={handleGalleryTouchEnd}
           role="dialog"
           aria-modal="true"
           aria-label="Просмотр фото товара"

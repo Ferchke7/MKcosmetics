@@ -65,7 +65,7 @@ export const WishlistPage: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {Array.from({ length: Math.min(count, 4) }).map((_, i) => (
               <div key={i} className="bg-paper rounded-card border border-line p-3 space-y-3 animate-pulse">
-                <div className="aspect-square rounded-[10px] bg-line/40" />
+                <div className="aspect-[4/5] rounded-[10px] bg-line/40" />
                 <div className="h-3 w-1/3 bg-line/40 rounded" />
                 <div className="h-4 w-3/4 bg-line/40 rounded" />
               </div>

@@ -23,7 +23,7 @@ const HomeCatalogSkeleton: React.FC = () => (
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 bg-paper rounded-2xl border border-line p-6 space-y-4">
-          <div className="aspect-square w-full rounded-xl bg-line/40" />
+          <div className="aspect-[4/5] w-full rounded-xl bg-line/40" />
           <div className="h-3 w-24 bg-line/40 rounded" />
           <div className="h-6 w-3/4 bg-line/40 rounded" />
           <div className="h-10 w-full bg-line/40 rounded-full" />
@@ -31,7 +31,7 @@ const HomeCatalogSkeleton: React.FC = () => (
         <div className="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="bg-paper rounded-card border border-line p-3 space-y-3">
-              <div className="aspect-square w-full rounded-[10px] bg-line/40" />
+              <div className="aspect-[4/5] w-full rounded-[10px] bg-line/40" />
               <div className="h-3 w-1/3 bg-line/40 rounded" />
               <div className="h-4 w-5/6 bg-line/40 rounded" />
               <div className="h-6 w-1/2 bg-line/40 rounded" />

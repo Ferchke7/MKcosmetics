@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Heart, Plus, Minus } from 'lucide-react';
+import { ArrowRight, Heart, Plus, Minus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CatalogProduct } from '../../core/types/catalog';
 import { ProductCard } from '../product/ProductCard';
 import { Price } from '../ui/Price';
@@ -39,8 +39,29 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
   cartItemsCount,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   if (!products || products.length === 0) return null;
+
+  const spotlightCount = Math.min(products.length, 4);
+  const goNextFeatured = () => setSelectedIndex((prev) => (prev + 1) % spotlightCount);
+  const goPrevFeatured = () => setSelectedIndex((prev) => (prev - 1 + spotlightCount) % spotlightCount);
+
+  const handleFeaturedTouchStart = (e: React.TouchEvent) => {
+    if (spotlightCount <= 1 || e.touches.length !== 1) return;
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleFeaturedTouchEnd = (e: React.TouchEvent) => {
+    if (spotlightCount <= 1 || !touchStartRef.current || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      if (dx < 0) goNextFeatured();
+      else goPrevFeatured();
+    }
+  };
 
   const featured = products[selectedIndex] || products[0];
   const sideProducts = products.filter((_, idx) => idx !== selectedIndex).slice(0, 4);
@@ -93,20 +114,46 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
             <div className="watermark -right-4 -bottom-4">{watermarkText}</div>
 
             <div className="relative z-10">
-              <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-cream-soft mb-4">
-                <Link to={`/product/${featured.slug}`}>
+              <div
+                className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-white border border-line/50 mb-4 touch-pan-y select-none group/spot"
+                onTouchStart={handleFeaturedTouchStart}
+                onTouchEnd={handleFeaturedTouchEnd}
+              >
+                <Link to={`/product/${featured.slug}`} className="block w-full h-full p-3">
                   <img
                     src={featuredPhoto}
                     alt={featured.title}
                     loading="lazy"
                     decoding="async"
+                    draggable={false}
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
                       if (!target.src.endsWith('/logo.png')) target.src = '/logo.png';
                     }}
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                    className="w-full h-full object-contain transition-transform duration-500 group-hover/spot:scale-[1.03]"
                   />
                 </Link>
+
+                {spotlightCount > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={goPrevFeatured}
+                      aria-label="Предыдущий товар"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-paper/90 hover:bg-paper border border-line text-ink hover:text-gold flex items-center justify-center shadow-xs transition-all cursor-pointer active:scale-90 z-10"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNextFeatured}
+                      aria-label="Следующий товар"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-paper/90 hover:bg-paper border border-line text-ink hover:text-gold flex items-center justify-center shadow-xs transition-all cursor-pointer active:scale-90 z-10"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
 
                 {onToggleFavorite && (
                   <button

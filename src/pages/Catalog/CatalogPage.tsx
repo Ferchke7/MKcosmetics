@@ -375,7 +375,7 @@ export const CatalogPage: React.FC = () => {
                     key={i}
                     className="bg-paper rounded-2xl border border-line/60 p-4 space-y-3 animate-pulse"
                   >
-                    <div className="w-full aspect-square rounded-xl bg-line/40" />
+                    <div className="w-full aspect-[4/5] rounded-xl bg-line/40" />
                     <div className="h-3 w-1/3 bg-line/40 rounded" />
                     <div className="h-4 w-3/4 bg-line/40 rounded" />
                     <div className="h-4 w-1/2 bg-line/40 rounded" />

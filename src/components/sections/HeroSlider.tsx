@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Slide {
   id: number;
@@ -56,18 +56,43 @@ const slides: Slide[] = [
 
 export const HeroSlider: React.FC = () => {
   const [current, setCurrent] = useState(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
+  const goNext = () => setCurrent((prev) => (prev + 1) % slides.length);
+  const goPrev = () => setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
+
+  // Auto-advance resets whenever user swipes or clicks manually
   useEffect(() => {
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
     }, 6000);
-    return () => clearInterval(timer);
-  }, []);
+    return () => clearTimeout(timer);
+  }, [current]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartRef.current || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
 
   const active = slides[current];
 
   return (
-    <div className="relative w-full overflow-hidden bg-cream-deep border-b border-line select-none">
+    <div
+      className="relative w-full overflow-hidden bg-cream-deep border-b border-line select-none touch-pan-y group"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <div
         className={`w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] bg-gradient-to-r ${active.bgGradient} flex items-center transition-colors duration-700 ease-out py-12 px-6 sm:px-12 lg:px-20 relative overflow-hidden`}
       >
@@ -138,14 +163,33 @@ export const HeroSlider: React.FC = () => {
           <span>{active.badge}</span>
         </div>
 
+        {/* Desktop Prev/Next Arrows */}
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Предыдущий слайд"
+          className="hidden sm:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper border border-line text-ink hover:text-gold items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-all cursor-pointer active:scale-90"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Следующий слайд"
+          className="hidden sm:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper border border-line text-ink hover:text-gold items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-all cursor-pointer active:scale-90"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
         {/* Slide Indicators */}
         <div className="absolute left-6 sm:left-12 lg:left-20 bottom-4 sm:bottom-6 z-10 flex items-center gap-2">
           {slides.map((s, idx) => (
             <button
               key={s.id}
+              type="button"
               onClick={() => setCurrent(idx)}
               aria-label={`Slide ${idx + 1}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
+              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                 current === idx ? 'w-8 bg-gold' : 'w-2 bg-ink/20 hover:bg-ink/40'
               }`}
             />
