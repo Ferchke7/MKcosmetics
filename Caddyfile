@@ -1,8 +1,42 @@
+{
+    order coraza_waf first
+}
+
 www.mkkoreacosmetic.com {
     redir https://mkkoreacosmetic.com{uri} permanent
 }
 
 mkkoreacosmetic.com {
+    # Enterprise Edge WAF (Coraza + OWASP Core Rule Set v4)
+    coraza_waf {
+        load_owasp_crs
+        directives `
+            Include @coraza.conf-recommended
+            Include @crs-setup.conf.example
+
+            # Allow REST API methods used by Admin CRM/ERP (PUT/DELETE/PATCH) & set Paranoia Level 1
+            SecAction "id:10001,phase:1,pass,nolog,t:none,setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT DELETE PATCH',setvar:'tx.blocking_paranoia_level=1'"
+
+            # Never block RFC 8615 /.well-known/ (ACME / security.txt / traffic-advice)
+            SecRule REQUEST_URI "@beginsWith /.well-known/" "id:10002,phase:1,pass,nolog,ctl:ruleEngine=Off"
+
+            # Skip binary body inspection on Excel/image upload endpoints (headers & URI still inspected)
+            SecRule REQUEST_URI "@rx ^/api/(admin/upload|admin/catalog/import-excel|admin/orders/[0-9]+/receipt)$" "id:10003,phase:1,pass,nolog,ctl:requestBodyAccess=Off"
+
+            Include @owasp_crs/*.conf
+
+            # Active blocking mode, fast low-RAM config (no response body buffering)
+            SecRuleEngine On
+            SecRequestBodyAccess On
+            SecResponseBodyAccess Off
+            SecRequestBodyLimit 104857600
+            SecRequestBodyNoFilesLimit 2097152
+            SecRequestBodyLimitAction ProcessPartial
+            SecAuditEngine RelevantOnly
+            SecAuditLogRelevantStatus "^(?:5|4(?!04))"
+        `
+    }
+
     encode gzip zstd
 
     request_body {
@@ -11,12 +45,10 @@ mkkoreacosmetic.com {
 
     # Security & Permissions Policy Headers
     header {
-        # Comprehensive Content Security Policy with unsafe-eval and unsafe-inline permitted for dynamic UI
+        -Server
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
         Content-Security-Policy "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src * data: blob:; media-src * data: blob:; connect-src *;"
-
-        # Standard, clean Permissions-Policy omitting deprecated/unrecognized ad-auction features
         Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-
         X-Content-Type-Options "nosniff"
         X-Frame-Options "SAMEORIGIN"
         Referrer-Policy "strict-origin-when-cross-origin"
