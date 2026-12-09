@@ -6,7 +6,7 @@ import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 import { formatKrw } from '../../components/ui/Price';
 import { ProductCard } from '../../components/product/ProductCard';
-import { ProductDescription } from '../../components/product/ProductDescription';
+import { ProductDescription, extractProductSpecs } from '../../components/product/ProductDescription';
 import { BRAND_CONFIG } from '../../core/constants/brand';
 import { SEOHead } from '../../components/common/SEOHead';
 import {
@@ -444,25 +444,25 @@ export const ProductDetailPage: React.FC = () => {
         jsonLd={[productSchema, breadcrumbsSchema]}
       />
       {/* Breadcrumbs */}
-      <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <nav className="flex items-center gap-1.5 text-xs text-ink/50 tracking-wide flex-wrap">
-            <Link to="/" className="hover:text-gold transition-colors">Главная</Link>
-            <ChevronRight className="w-3 h-3 text-line" />
-            <Link to="/catalog" className="hover:text-gold transition-colors">Каталог</Link>
+      <div className="border-b border-line bg-paper/75 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <nav className="flex items-center gap-1.5 text-xs text-ink/55 tracking-wide flex-wrap min-w-0">
+            <Link to="/" className="hover:text-gold transition-colors shrink-0">Главная</Link>
+            <ChevronRight className="w-3 h-3 text-line shrink-0" />
+            <Link to="/catalog" className="hover:text-gold transition-colors shrink-0">Каталог</Link>
             {product.categoryName && (
               <>
-                <ChevronRight className="w-3 h-3 text-line" />
+                <ChevronRight className="w-3 h-3 text-line shrink-0" />
                 <Link
                   to={`/catalog?categorySlug=${product.categorySlug}`}
-                  className="hover:text-gold transition-colors"
+                  className="hover:text-gold transition-colors shrink-0"
                 >
                   {product.categoryName}
                 </Link>
               </>
             )}
-            <ChevronRight className="w-3 h-3 text-line" />
-            <span className="text-ink font-medium truncate max-w-[200px] sm:max-w-xs">
+            <ChevronRight className="w-3 h-3 text-line shrink-0" />
+            <span className="text-ink font-medium truncate min-w-0 max-w-[220px] sm:max-w-md">
               {product.name}
             </span>
           </nav>
@@ -470,10 +470,10 @@ export const ProductDetailPage: React.FC = () => {
       </div>
 
       {/* Main Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
-          {/* Left: Gallery (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 md:pt-12 overflow-x-clip">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-start">
+          {/* Left: Sticky Gallery (5 cols) */}
+          <div className="lg:col-span-5 min-w-0 space-y-3.5 lg:sticky lg:top-28 lg:self-start">
             <div
               className="relative aspect-[4/5] bg-white rounded-3xl overflow-hidden border border-line shadow-sm group touch-pan-y select-none"
               onTouchStart={handleGalleryTouchStart}
@@ -594,20 +594,27 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Right: Info & Buying (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div className="space-y-6">
+          <div className="lg:col-span-7 min-w-0 flex flex-col">
+            <div className="space-y-5 sm:space-y-6 min-w-0">
               {/* Brand and Actions */}
-              <div className="flex items-center justify-between">
-                {product.brand ? (
-                  <Link
-                    to={`/catalog?brand=${encodeURIComponent(product.brand)}`}
-                    className="eyebrow text-gold hover:underline font-semibold"
-                  >
-                    {product.brand}
-                  </Link>
-                ) : (
-                  <span className="eyebrow text-ink/50">KOREAN COSMETICS</span>
-                )}
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+                  {product.brand ? (
+                    <Link
+                      to={`/catalog?brand=${encodeURIComponent(product.brand)}`}
+                      className="eyebrow text-gold hover:underline font-semibold"
+                    >
+                      {product.brand}
+                    </Link>
+                  ) : (
+                    <span className="eyebrow text-ink/50">KOREAN COSMETICS</span>
+                  )}
+                  {product.code && (
+                    <span className="text-[11px] font-mono text-muted bg-cream-soft px-2 py-0.5 rounded-md border border-line/70">
+                      Арт. {product.code}
+                    </span>
+                  )}
+                </div>
 
                 <div className="relative">
                   <button
@@ -651,62 +658,88 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Title */}
-              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-ink leading-tight">
+              <h1 className="font-serif text-2xl sm:text-3xl lg:text-[38px] font-semibold text-ink leading-[1.15] tracking-tight break-words">
                 {product.name}
               </h1>
 
-              {/* Price Block */}
-              <div className="bg-cream/50 rounded-2xl p-5 border border-line flex flex-wrap items-baseline gap-4">
-                <div className="text-3xl sm:text-4xl font-serif font-bold text-ink tracking-tight">
-                  {formatKrw(product.priceKrw)}
+              {/* Price & Availability Card */}
+              <div className="bg-paper rounded-2xl p-5 sm:p-6 border border-line shadow-2xs space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <div className="flex flex-wrap items-baseline gap-3">
+                    <div className="text-3xl sm:text-4xl font-serif font-bold text-ink tracking-tight">
+                      {formatKrw(product.priceKrw)}
+                    </div>
+                    {hasDiscount && (
+                      <>
+                        <div className="text-base sm:text-lg text-ink/40 line-through">
+                          {formatKrw(product.oldPriceKrw!)}
+                        </div>
+                        <div className="px-2.5 py-1 bg-sale/10 text-sale rounded-full text-xs font-bold">
+                          -{discountPercent}% · Экономия {formatKrw(product.oldPriceKrw! - product.priceKrw)}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span>В наличии · Корея</span>
+                  </div>
                 </div>
-                {hasDiscount && (
-                  <>
-                    <div className="text-lg text-ink/40 line-through">
-                      {formatKrw(product.oldPriceKrw!)}
-                    </div>
-                    <div className="px-2.5 py-1 bg-sale/10 text-sale rounded-md text-xs font-bold">
-                      Экономия {formatKrw(product.oldPriceKrw! - product.priceKrw)}
-                    </div>
-                  </>
-                )}
-              </div>
 
-              {/* Luxury Styled Description */}
-              <ProductDescription
-                description={product.description}
-                excerpt={product.excerpt}
-                brand={product.brand}
-              />
+                {/* Extracted Quick Specs (Volume / Weight) */}
+                {(() => {
+                  const specs = extractProductSpecs(product.description || product.excerpt || '');
+                  if (!specs.volume && !specs.weight) return null;
+                  return (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {specs.volume && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-soft border border-line text-xs text-ink/80">
+                          <span className="text-muted">Объём:</span>
+                          <strong className="font-semibold text-ink">{specs.volume}</strong>
+                        </span>
+                      )}
+                      {specs.weight && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-soft border border-line text-xs text-ink/80">
+                          <span className="text-muted">Вес:</span>
+                          <strong className="font-semibold text-ink">{specs.weight}</strong>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
 
-              {/* Quantity and Actions */}
-              <div className="pt-2 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                {/* Quantity and Primary Actions — Above the Fold */}
+                <div className="pt-2 border-t border-line/70 flex flex-col sm:flex-row sm:items-center gap-3">
                   {/* Stepper */}
-                  <div className="inline-flex items-center justify-between border border-line rounded-full bg-paper p-1 w-full sm:w-fit">
+                  <div className="inline-flex items-center justify-between border border-line rounded-full bg-cream-soft p-1 w-full sm:w-auto shrink-0">
                     <button
+                      type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       disabled={quantity <= 1}
-                      className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-cream disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                      aria-label="Уменьшить количество"
+                      className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-paper disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-12 text-center text-sm font-semibold font-mono">
+                    <span className="w-11 text-center text-sm font-semibold font-mono select-none">
                       {quantity}
                     </span>
                     <button
+                      type="button"
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-cream transition-colors"
+                      aria-label="Увеличить количество"
+                      className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-paper transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2.5 sm:gap-4 flex-1">
+                  <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 flex-1 min-w-0">
                     {/* Add to Cart Button */}
                     <button
+                      type="button"
                       onClick={handleAddToCart}
-                      className="flex-1 btn-gold py-3.5 px-4 sm:px-8 rounded-full text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 shadow-sm transition-all text-center"
+                      className="sm:flex-1 btn-gold py-3.5 px-3 sm:px-7 rounded-full text-[11px] sm:text-xs uppercase tracking-wider font-semibold flex items-center justify-center gap-2 shadow-sm transition-all text-center cursor-pointer active:scale-[0.98]"
                     >
                       {addedSuccess ? (
                         <>
@@ -723,8 +756,9 @@ export const ProductDetailPage: React.FC = () => {
 
                     {/* Buy Now Button */}
                     <button
+                      type="button"
                       onClick={handleBuyNow}
-                      className="flex-1 sm:flex-initial py-3.5 px-4 sm:px-6 rounded-full border border-ink text-ink hover:bg-ink hover:text-paper text-xs uppercase tracking-widest font-semibold transition-colors text-center whitespace-nowrap"
+                      className="sm:flex-initial py-3.5 px-3 sm:px-6 rounded-full border border-ink text-ink hover:bg-ink hover:text-paper text-[11px] sm:text-xs uppercase tracking-wider font-semibold transition-colors text-center truncate cursor-pointer active:scale-[0.98]"
                     >
                       Купить сейчас
                     </button>
@@ -733,10 +767,12 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Trust & Guarantee Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-line">
-                <div className="flex items-start gap-3 p-3 rounded-2xl bg-paper border border-line">
-                  <ShieldCheck className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-                  <div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-paper border border-line/90">
+                  <div className="w-8 h-8 rounded-full bg-cream-soft border border-line/70 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4 text-gold" />
+                  </div>
+                  <div className="min-w-0">
                     <h5 className="text-xs font-bold text-ink">100% Оригинал</h5>
                     <p className="text-[11px] text-ink/60 mt-0.5 leading-snug">
                       Прямо с заводов Южной Кореи
@@ -744,9 +780,11 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-2xl bg-paper border border-line">
-                  <Truck className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-                  <div>
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-paper border border-line/90">
+                  <div className="w-8 h-8 rounded-full bg-cream-soft border border-line/70 flex items-center justify-center shrink-0">
+                    <Truck className="w-4 h-4 text-gold" />
+                  </div>
+                  <div className="min-w-0">
                     <h5 className="text-xs font-bold text-ink">Быстрая доставка</h5>
                     <p className="text-[11px] text-ink/60 mt-0.5 leading-snug">
                       Курьер по Корее и авиа по миру
@@ -754,9 +792,11 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-2xl bg-paper border border-line">
-                  <PackageCheck className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-                  <div>
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-paper border border-line/90">
+                  <div className="w-8 h-8 rounded-full bg-cream-soft border border-line/70 flex items-center justify-center shrink-0">
+                    <PackageCheck className="w-4 h-4 text-gold" />
+                  </div>
+                  <div className="min-w-0">
                     <h5 className="text-xs font-bold text-ink">Прямые поставки</h5>
                     <p className="text-[11px] text-ink/60 mt-0.5 leading-snug">
                       Оригинал из Южной Кореи
@@ -764,6 +804,13 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Structured Luxury Description Card */}
+              <ProductDescription
+                description={product.description}
+                excerpt={product.excerpt}
+                brand={product.brand}
+              />
             </div>
           </div>
         </div>

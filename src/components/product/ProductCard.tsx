@@ -70,6 +70,14 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
   const currentPhoto = photos[activeIdx] || photos[0];
   const displayTitle = product.title || product.name || 'Товар';
+  const cleanExcerpt = useMemo(() => {
+    if (!product.excerpt) return '';
+    return product.excerpt
+      .replace(/^\s*описание\s*:\s*/i, '')
+      .replace(/^[•\-–*]\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }, [product.excerpt]);
 
   const imgRef = useRef<HTMLImageElement>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -148,7 +156,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   return (
-    <div className="group flex flex-col justify-between bg-paper rounded-card border border-line p-2.5 sm:p-3 transition-all duration-300 hover:shadow-soft-lg hover:border-gold/30">
+    <div className="group min-w-0 flex flex-col justify-between bg-paper rounded-2xl border border-line/90 p-2.5 sm:p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft-lg hover:border-gold/40">
       <div>
         {/* Photo Stage: 4:5 vertical framing for K-Beauty bottles & sets + swipe/hover gallery */}
         <div
@@ -264,9 +272,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </Link>
 
         {/* Excerpt */}
-        {product.excerpt && (
-          <p className="text-xs text-muted line-clamp-2 mt-1 leading-relaxed">
-            {product.excerpt}
+        {cleanExcerpt && (
+          <p className="text-xs text-muted line-clamp-2 mt-1 leading-relaxed break-words">
+            {cleanExcerpt}
           </p>
         )}
       </div>
