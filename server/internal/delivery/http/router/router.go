@@ -101,6 +101,10 @@ func NewRouter(
 	// Search Engines, Crawlers & AI Robots
 	r.Get("/robots.txt", seoHandler.GetRobotsTXT)
 	r.Head("/robots.txt", seoHandler.GetRobotsTXT)
+	r.Get("/llms.txt", seoHandler.GetLLMsTXT)
+	r.Head("/llms.txt", seoHandler.GetLLMsTXT)
+	r.Get("/llms-full.txt", seoHandler.GetLLMsFullTXT)
+	r.Head("/llms-full.txt", seoHandler.GetLLMsFullTXT)
 	r.Get("/sitemap.xml", seoHandler.GetSitemapXML)
 	r.Head("/sitemap.xml", seoHandler.GetSitemapXML)
 	r.Get("/sitemap-main.xml", seoHandler.GetSitemapMainXML)

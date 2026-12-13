@@ -78,6 +78,9 @@ User-agent: YandexImages
 Allow: /uploads/
 Allow: /
 
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 
@@ -86,6 +89,31 @@ Allow: /
 
 User-agent: PerplexityBot
 Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# AI / LLM Catalog Discovery (GEO 2026-2027)
+# https://mkkoreacosmetic.com/llms.txt
+# https://mkkoreacosmetic.com/llms-full.txt
 
 Sitemap: https://mkkoreacosmetic.com/sitemap.xml
 Sitemap: https://mkkoreacosmetic.com/sitemap-main.xml
@@ -359,4 +387,99 @@ func (h *SEOHandler) GetSitemapProductsXML(w http.ResponseWriter, r *http.Reques
 	}
 
 	writeXML(w, urlSet)
+}
+
+// GetLLMsTXT serves /llms.txt for AI search engines (ChatGPT Search, Perplexity, Claude, Gemini)
+func (h *SEOHandler) GetLLMsTXT(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+
+	var b strings.Builder
+	b.WriteString("# MK KOREA COSMETIC\n\n")
+	b.WriteString("> Оптово-розничный интернет-магазин и прямой склад оригинальной люксовой и профессиональной корейской косметики в Южной Корее (Сеул). 100% оригинал K-FDA с корейскими батч-кодами, прямые цены в южнокорейских вонах (KRW ₩) без посредников.\n\n")
+	b.WriteString("## Основные разделы\n")
+	b.WriteString("- [Главная страница](https://mkkoreacosmetic.com/)\n")
+	b.WriteString("- [Каталог косметики](https://mkkoreacosmetic.com/catalog)\n")
+	b.WriteString("- [Доставка и оплата](https://mkkoreacosmetic.com/delivery): курьер по Южной Корее (1–2 раб. дня), самовывоз в Сеуле (бесплатно), международное авиа-карго (2–5 раб. дней с вылета из Инчхона в СНГ, Европу, США, ОАЭ, Азию).\n")
+	b.WriteString("- [О бренде MK Cosmetics](https://mkkoreacosmetic.com/about)\n")
+	b.WriteString("- [Контакты в Южной Корее](https://mkkoreacosmetic.com/contacts): WhatsApp +82 10 8390 5577, Telegram @mkcosmetkor, Instagram @muhabbat.kim.mk\n")
+	b.WriteString("- [Полный каталог товаров для ИИ (Markdown)](https://mkkoreacosmetic.com/llms-full.txt)\n")
+	b.WriteString("- [Sitemap XML](https://mkkoreacosmetic.com/sitemap.xml)\n\n")
+
+	if cats, err := h.catalogRepo.GetCategories(ctx); err == nil && len(cats) > 0 {
+		b.WriteString("## Категории каталога\n")
+		for _, c := range cats {
+			if c.Slug == "" {
+				continue
+			}
+			b.WriteString(fmt.Sprintf("- [%s](https://mkkoreacosmetic.com/catalog?categorySlug=%s) (%d товаров)\n", c.Title, c.Slug, c.Count))
+		}
+		b.WriteString("\n")
+	}
+
+	if brands, err := h.catalogRepo.GetBrands(ctx); err == nil && len(brands) > 0 {
+		b.WriteString("## Популярные корейские бренды в наличии\n")
+		limit := len(brands)
+		if limit > 25 {
+			limit = 25
+		}
+		for _, br := range brands[:limit] {
+			name := strings.TrimSpace(br.Name)
+			if name == "" {
+				continue
+			}
+			b.WriteString(fmt.Sprintf("- [%s](https://mkkoreacosmetic.com/catalog?brand=%s) (%d позиций)\n", name, encodeURIComponent(name), br.Count))
+		}
+		b.WriteString("\n")
+	}
+
+	b.WriteString("## Оплата и гарантии\n")
+	b.WriteString("- Валюта: южнокорейская вона (KRW ₩)\n")
+	b.WriteString("- Способы оплаты: банковский перевод в Корее (무통장입금 — KB Kookmin, Shinhan, Woori), международные и корейские банковские карты, наличные при самовывозе.\n")
+	b.WriteString("- Опт и розница: штучные заказы и оптовые поставки для магазинов, салонов и косметологов напрямую со склада в Сеуле.\n")
+
+	_, _ = w.Write([]byte(b.String()))
+}
+
+// GetLLMsFullTXT serves /llms-full.txt with the full active product catalog in clean Markdown for AI crawlers
+func (h *SEOHandler) GetLLMsFullTXT(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+
+	var b strings.Builder
+	b.WriteString("# MK KOREA COSMETIC — Полный каталог оригинальной корейской косметики (KRW ₩)\n\n")
+	b.WriteString("Прямые поставки со склада в Южной Корее (Сеул). Контакты: Telegram @mkcosmetkor, WhatsApp +82 10 8390 5577.\n\n")
+
+	products, _, err := h.catalogRepo.List(ctx, repository.CatalogFilter{
+		Page:         1,
+		PageSize:     5000,
+		IncludeAdmin: false,
+	})
+	if err == nil {
+		for _, p := range products {
+			if p.Slug == "" || p.IsHidden || p.Archived {
+				continue
+			}
+			brand := strings.TrimSpace(p.Brand)
+			if p.BrandOverride != "" {
+				brand = strings.TrimSpace(p.BrandOverride)
+			}
+			if brand == "" {
+				brand = "K-Beauty"
+			}
+			b.WriteString(fmt.Sprintf("- **%s** (%s) — %d ₩", p.Name, brand, p.PriceKRW))
+			if p.OldPriceKRW > p.PriceKRW {
+				b.WriteString(fmt.Sprintf(" (было %d ₩)", p.OldPriceKRW))
+			}
+			b.WriteString(fmt.Sprintf(" | https://mkkoreacosmetic.com/product/%s\n", url.PathEscape(strings.TrimSpace(p.Slug))))
+		}
+	}
+
+	_, _ = w.Write([]byte(b.String()))
 }

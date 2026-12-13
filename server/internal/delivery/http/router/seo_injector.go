@@ -149,7 +149,9 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 			return true
 		}
 
-		rendered := inj.injectCatalogSEO(rawHTML, trimmedBrand, cat)
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		rendered := inj.injectCatalogSEO(ctx, rawHTML, trimmedBrand, cat)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(rendered)
 		return true
@@ -639,22 +641,52 @@ func (inj *SEOInjector) injectProductSEO(baseHTML []byte, p *entity.CatalogProdu
 		string(breadBytes),
 	)
 
-	return replaceHeadContent(baseHTML, metaTags)
+	// Server-side semantic HTML inside <div id="root"> for Googlebot & non-JS AI Search bots (ChatGPT, Perplexity, Claude)
+	var rootBuf strings.Builder
+	rootBuf.WriteString(`<main style="max-width:1100px;margin:0 auto;padding:24px;font-family:sans-serif">`)
+	rootBuf.WriteString(`<nav aria-label="Breadcrumb"><a href="https://mkkoreacosmetic.com/">Главная</a> / <a href="https://mkkoreacosmetic.com/catalog">Каталог</a>`)
+	if p.CategorySlug != "" && p.CategoryName != "" {
+		rootBuf.WriteString(fmt.Sprintf(` / <a href="https://mkkoreacosmetic.com/catalog?categorySlug=%s">%s</a>`, encodeURIComponent(p.CategorySlug), html.EscapeString(p.CategoryName)))
+	}
+	rootBuf.WriteString(`</nav>`)
+	rootBuf.WriteString(`<article itemscope itemtype="https://schema.org/Product">`)
+	rootBuf.WriteString(fmt.Sprintf(`<h1 itemprop="name">%s</h1>`, html.EscapeString(p.Name)))
+	rootBuf.WriteString(fmt.Sprintf(`<p>Бренд: <a href="https://mkkoreacosmetic.com/catalog?brand=%s" itemprop="brand">%s</a></p>`, encodeURIComponent(brand), html.EscapeString(brand)))
+	rootBuf.WriteString(fmt.Sprintf(`<p>Цена: <strong>%s ₩ (KRW)</strong>`, formatNumber(p.PriceKRW)))
+	if p.OldPriceKRW > p.PriceKRW {
+		rootBuf.WriteString(fmt.Sprintf(` <del>%s ₩</del>`, formatNumber(p.OldPriceKRW)))
+	}
+	rootBuf.WriteString(` · В наличии на складе в Южной Корее (100% оригинал K-FDA).</p>`)
+	if imgURL != "" {
+		rootBuf.WriteString(fmt.Sprintf(`<img src="%s" alt="%s" itemprop="image" width="600" height="750" />`, html.EscapeString(imgURL), html.EscapeString(p.Name)))
+	}
+	bodyDesc := strings.TrimSpace(p.Description)
+	if bodyDesc == "" {
+		bodyDesc = descText
+	}
+	rootBuf.WriteString(fmt.Sprintf(`<section itemprop="description"><p>%s</p></section>`, html.EscapeString(cleanPreviewText(bodyDesc, 1200))))
+	rootBuf.WriteString(`<section><p>Прямые поставки оригинальной корейской косметики оптом и в розницу из Южной Кореи. Доставка по Корее 1–2 дня, международное авиа-карго 2–5 рабочих дней. Контакты: Telegram @mkcosmetkor, WhatsApp +82 10 8390 5577.</p></section>`)
+	rootBuf.WriteString(`</article></main>`)
+
+	return replaceHeadAndRootContent(baseHTML, metaTags, rootBuf.String())
 }
 
-func (inj *SEOInjector) injectCatalogSEO(baseHTML []byte, brand, category string) []byte {
+func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, brand, category string) []byte {
 	titleText := "Каталог корейской косметики со склада в Южной Корее — оптом и в розницу | MK KOREA COSMETIC"
 	descText := "Широкий ассортимент оригинальной корейской косметики напрямую из Южной Кореи. AMORE PACIFIC, Sulwhasoo, The History of Whoo, Medi-Peel, Manyo, JOGABI, CURACION. Оптовые цены со склада."
 	canonicalURL := "https://mkkoreacosmetic.com/catalog"
+	h1Text := "Каталог корейской косметики — MK KOREA COSMETIC"
 
 	if brand != "" {
 		titleText = fmt.Sprintf("%s — корейская косметика оптом и в розницу со склада в Южной Корее | MK KOREA COSMETIC", brand)
 		descText = fmt.Sprintf("Купить оригинальную косметику %s напрямую из Кореи. 100%% оригинал со склада в Южной Корее, оптовые и розничные поставки по СНГ.", brand)
 		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?brand=%s", encodeURIComponent(brand))
+		h1Text = fmt.Sprintf("Корейская косметика %s — оригинал со склада в Южной Корее", brand)
 	} else if category != "" {
 		titleText = fmt.Sprintf("Корейская косметика %s — каталог со склада в Южной Корее | MK KOREA COSMETIC", category)
 		descText = fmt.Sprintf("Каталог средств %s от ведущих корейских брендов. Доставка напрямую из Южной Кореи со склада в Россию, Казахстан, Узбекистан и СНГ.", category)
 		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?categorySlug=%s", encodeURIComponent(category))
+		h1Text = fmt.Sprintf("Каталог: %s — корейская косметика из Южной Кореи", category)
 	}
 
 	metaTags := fmt.Sprintf(`
@@ -662,6 +694,7 @@ func (inj *SEOInjector) injectCatalogSEO(baseHTML []byte, brand, category string
     <meta name="description" content="%s" />
     <meta name="keywords" content="корейская косметика, косметика из кореи, оптом из кореи, склад в сеуле, sulwhasoo, whoo, medi-peel, manyo, jogabi, curacion" />
     <link rel="canonical" href="%s" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://mkkoreacosmetic.com/llms.txt" />
 
     <!-- Open Graph -->
     <meta property="og:site_name" content="MK KOREA COSMETIC" />
@@ -692,7 +725,44 @@ func (inj *SEOInjector) injectCatalogSEO(baseHTML []byte, brand, category string
 		html.EscapeString(descText),
 	)
 
-	return replaceHeadContent(baseHTML, metaTags)
+	// Server-side semantic product list inside <div id="root"> so every brand/category page has unique crawlable HTML
+	var rootBuf strings.Builder
+	rootBuf.WriteString(`<main style="max-width:1100px;margin:0 auto;padding:24px;font-family:sans-serif">`)
+	rootBuf.WriteString(fmt.Sprintf(`<h1>%s</h1><p>%s</p>`, html.EscapeString(h1Text), html.EscapeString(descText)))
+	if inj.catalogRepo != nil {
+		filter := repository.CatalogFilter{
+			CategorySlug: category,
+			Page:         1,
+			PageSize:     24,
+			IncludeAdmin: false,
+		}
+		if brand != "" {
+			filter.Brands = []string{brand}
+		}
+		if items, _, err := inj.catalogRepo.List(ctx, filter); err == nil && len(items) > 0 {
+			rootBuf.WriteString(`<section><ul>`)
+			for _, it := range items {
+				if it.Slug == "" || it.IsHidden || it.Archived {
+					continue
+				}
+				itBrand := it.Brand
+				if it.BrandOverride != "" {
+					itBrand = it.BrandOverride
+				}
+				rootBuf.WriteString(fmt.Sprintf(
+					`<li><a href="https://mkkoreacosmetic.com/product/%s">%s</a> — %s — %s ₩</li>`,
+					url.PathEscape(strings.TrimSpace(it.Slug)),
+					html.EscapeString(it.Name),
+					html.EscapeString(itBrand),
+					formatNumber(it.PriceKRW),
+				))
+			}
+			rootBuf.WriteString(`</ul></section>`)
+		}
+	}
+	rootBuf.WriteString(`</main>`)
+
+	return replaceHeadAndRootContent(baseHTML, metaTags, rootBuf.String())
 }
 
 func (inj *SEOInjector) injectHomeSEO(baseHTML []byte) []byte {
@@ -879,6 +949,14 @@ func replaceHeadContent(baseHTML []byte, newHeadTags string) []byte {
 	}
 
 	return []byte(s)
+}
+
+func replaceHeadAndRootContent(baseHTML []byte, newHeadTags, rootHTML string) []byte {
+	updated := string(replaceHeadContent(baseHTML, newHeadTags))
+	if rootHTML != "" {
+		updated = strings.Replace(updated, `<div id="root"></div>`, `<div id="root">`+rootHTML+`</div>`, 1)
+	}
+	return []byte(updated)
 }
 
 func (inj *SEOInjector) injectDeliverySEO(baseHTML []byte) []byte {
