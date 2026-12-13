@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Outlet, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingBag, CheckCircle2, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { catalogApi } from '../api/catalogApi';
@@ -73,7 +73,7 @@ const StorefrontLayout: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-ink font-sans selection:bg-gold/20 selection:text-ink">
+    <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-ink font-sans selection:bg-gold/20 selection:text-ink">
       {/* Luxury Korean Header */}
       <Header
         cartCount={cartCount}
@@ -193,7 +193,6 @@ export function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/catalog/:categorySlug" element={<CatalogPage />} />
-        <Route path="/product" element={<Navigate to="/catalog" replace />} />
         <Route path="/product/:slug" element={<ProductDetailPage />} />
         <Route path="/checkout" element={<React.Suspense fallback={<PageLoader />}><CheckoutPage /></React.Suspense>} />
         <Route path="/wishlist" element={<React.Suspense fallback={<PageLoader />}><WishlistPage /></React.Suspense>} />

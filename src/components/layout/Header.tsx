@@ -42,134 +42,162 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="bg-paper border-b border-line text-ink">
-      {/* 1. Top Bar: Refined Dark Espresso Utility Bar */}
-      <div className="bg-[#181614] text-white/90 py-2 px-3 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-[11px] sm:text-xs">
-          <span className="hidden md:inline text-white/80 font-medium tracking-wide">
-            Прямые поставки со склада в Южной Корее · 100% Оригинал K-FDA
-          </span>
-          <div className="flex items-center gap-3 sm:gap-5 flex-wrap justify-center md:justify-end w-full md:w-auto">
+      {/* 1. Top Bar: Clean Social Channels Bar */}
+      <div className="bg-[#F7F3EC] text-ink border-b border-line py-1.5 sm:py-2 px-3 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-end">
+          {/* Social Network Channels with soft, harmonious badges */}
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-nowrap sm:flex-wrap justify-center w-full sm:w-auto">
+            {/* Telegram Channel */}
             <a
               href={BRAND_CONFIG.telegramChannelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#F4E6CE] hover:text-white transition-colors font-medium"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#229ED9]/10 hover:bg-[#229ED9] text-[#1E77A8] hover:text-white border border-[#229ED9]/25 hover:border-[#229ED9] text-[11px] sm:text-xs md:text-sm transition-all shadow-xs group shrink-0"
               title="Наш Telegram-канал"
             >
-              <Send className="w-3.5 h-3.5 text-gold shrink-0" />
-              <span>TG: {BRAND_CONFIG.telegramChannel || '@mkcosmetkor'}</span>
+              <Send className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-[#229ED9] group-hover:text-white transition-colors shrink-0" />
+              <span className="hidden xs:inline text-[10px] sm:text-[11px] md:text-xs font-normal text-ink/60 group-hover:text-white">TG:</span>
+              <span className="font-mono font-bold text-[#1E77A8] group-hover:text-white text-[11px] sm:text-xs md:text-sm">
+                {BRAND_CONFIG.telegramChannel || '@mkcosmetkor'}
+              </span>
             </a>
 
+            {/* Instagram */}
             <a
               href={BRAND_CONFIG.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#F4E6CE] hover:text-white transition-colors font-medium"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#E1306C]/10 hover:bg-[#E1306C] text-[#C1275B] hover:text-white border border-[#E1306C]/25 hover:border-[#E1306C] text-[11px] sm:text-xs md:text-sm transition-all shadow-xs group shrink-0"
               title="Наш Instagram"
             >
-              <InstagramIcon className="w-3.5 h-3.5 text-gold shrink-0" />
-              <span>{BRAND_CONFIG.instagramHandle || '@muhabbat.kim.mk'}</span>
+              <InstagramIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-[#E1306C] group-hover:text-white transition-colors shrink-0" />
+              <span className="hidden xs:inline text-[10px] sm:text-[11px] md:text-xs font-normal text-ink/60 group-hover:text-white">Insta:</span>
+              <span className="font-mono font-bold text-[#C1275B] group-hover:text-white text-[11px] sm:text-xs md:text-sm">
+                {BRAND_CONFIG.instagramHandle || '@muhabbat.kim.mk'}
+              </span>
             </a>
 
+            {/* WhatsApp */}
             <a
               href={BRAND_CONFIG.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[#F4E6CE] hover:text-white transition-colors font-medium"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#25D366]/10 hover:bg-[#25D366] text-[#1E824C] hover:text-white border border-[#25D366]/25 hover:border-[#25D366] text-xs md:text-sm transition-all shadow-xs group shrink-0"
               title="WhatsApp для заказов и консультаций"
             >
-              <Phone className="w-3.5 h-3.5 text-gold shrink-0" />
-              <span>{BRAND_CONFIG.phoneDisplay || '+82 10 8390 5577'}</span>
+              <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#25D366] group-hover:text-white transition-colors shrink-0" />
+              <span className="text-[11px] md:text-xs font-normal text-ink/60 group-hover:text-white">WA:</span>
+              <span className="font-mono font-bold text-[#1E824C] group-hover:text-white text-xs md:text-sm">
+                {BRAND_CONFIG.phoneDisplay || '+82 10 8390 5577'}
+              </span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* 2. Main Header: Modern Balanced Luxury E-Commerce Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
-        <div className="flex items-center justify-between gap-4">
-          {/* Left: Mobile Menu + Brand Emblem & Wordmark */}
-          <div className="flex items-center gap-3">
+      {/* 2. Main Header: Perfectly Balanced Symmetrical Luxury Layout */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+        <div className="flex items-center justify-between">
+          {/* Left: Desktop Nav Links or Mobile Hamburger */}
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-line text-ink hover:text-gold hover:border-gold transition-colors"
+              className="lg:hidden p-2 rounded-card border border-line text-ink hover:text-gold hover:border-gold"
               aria-label="Меню"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <Link to="/" className="flex items-center gap-3 group" title="MK KOREA COSMETIC">
-              <picture>
-                <source srcSet="/logo.webp" type="image/webp" />
-                <img
-                  src="/logo.png"
-                  alt="MK KOREA COSMETIC"
-                  loading="eager"
-                  // @ts-ignore
-                  fetchpriority="high"
-                  decoding="sync"
-                  width={48}
-                  height={48}
-                  className="h-11 w-11 sm:h-12 sm:w-12 object-contain rounded-full shadow-2xs group-hover:scale-105 transition-transform duration-300 border border-line bg-[#FAF8F5] shrink-0"
-                />
-              </picture>
-              <div className="leading-tight">
-                <div className="font-serif text-lg sm:text-xl font-bold tracking-[0.08em] text-ink group-hover:text-gold transition-colors">
-                  MK KOREA COSMETIC
-                </div>
-                <div className="text-[9px] uppercase tracking-[0.22em] text-gold font-bold">
-                  COSMETIC • KOREA
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          {/* Center: Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-[13px] font-semibold text-ink">
-            {navLinks.map((item) => (
+            <nav className="hidden lg:flex items-center gap-8 text-sm uppercase tracking-[0.12em] font-bold text-ink">
               <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
+                to="/"
                 className={({ isActive }) =>
                   `transition-colors hover:text-gold pb-0.5 border-b-2 ${
-                    isActive ? 'text-gold border-gold font-bold' : 'border-transparent text-ink/85'
+                    isActive ? 'text-gold border-gold' : 'border-transparent text-ink/80'
                   }`
                 }
               >
-                {item.label === 'Магазин' ? 'Каталог' : item.label === 'О компании' ? 'О бренде' : item.label}
+                Главная
               </NavLink>
-            ))}
-          </nav>
+              <NavLink
+                to="/catalog"
+                className={({ isActive }) =>
+                  `transition-colors hover:text-gold pb-0.5 border-b-2 ${
+                    isActive ? 'text-gold border-gold' : 'border-transparent text-ink/80'
+                  }`
+                }
+              >
+                Каталог
+              </NavLink>
+              <NavLink
+                to="/delivery"
+                className={({ isActive }) =>
+                  `transition-colors hover:text-gold pb-0.5 border-b-2 ${
+                    isActive ? 'text-gold border-gold' : 'border-transparent text-ink/80'
+                  }`
+                }
+              >
+                Доставка
+              </NavLink>
+            </nav>
+          </div>
 
-          {/* Right: Wishlist & Prominent Cart Pill */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Center: Brand Logo Emblem */}
+          <Link to="/" className="flex items-center justify-center group py-0.5" title="MK KOREA COSMETIC">
+            <picture>
+              <source srcSet="/logo.webp" type="image/webp" />
+              <img
+                src="/logo.png"
+                alt="MK KOREA COSMETIC"
+                loading="eager"
+                // @ts-ignore
+                fetchpriority="high"
+                decoding="sync"
+                width={80}
+                height={80}
+                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-contain rounded-full shadow-sm group-hover:scale-105 group-hover:shadow-md transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
+              />
+            </picture>
+          </Link>
+
+          {/* Right: Company Info & Wishlist */}
+          <div className="flex items-center gap-5 sm:gap-7">
+            <nav className="hidden lg:flex items-center gap-8 text-sm uppercase tracking-[0.12em] font-bold text-ink">
+              <NavLink
+                to="/about"
+                className={({ isActive }) =>
+                  `transition-colors hover:text-gold pb-0.5 border-b-2 ${
+                    isActive ? 'text-gold border-gold' : 'border-transparent text-ink/80'
+                  }`
+                }
+              >
+                О бренде
+              </NavLink>
+              <NavLink
+                to="/contacts"
+                className={({ isActive }) =>
+                  `transition-colors hover:text-gold pb-0.5 border-b-2 ${
+                    isActive ? 'text-gold border-gold' : 'border-transparent text-ink/80'
+                  }`
+                }
+              >
+                Контакты
+              </NavLink>
+            </nav>
+
             <Link
               to="/wishlist"
-              className="relative h-10 px-3 rounded-full bg-[#FAF7F2] hover:bg-sand border border-line text-ink hover:text-gold flex items-center gap-1.5 transition-colors"
+              className="relative p-2 rounded-card text-ink hover:text-gold transition-colors"
               title="Избранное"
             >
-              <Heart className="w-4 h-4" />
+              <Heart className="w-5 h-5" />
               {wishlistCount > 0 && (
-                <span className="text-xs font-bold text-ink">{wishlistCount}</span>
-              )}
-            </Link>
-
-            <button
-              type="button"
-              onClick={onOpenCart}
-              className="h-10 px-4 sm:px-5 rounded-full bg-[#181614] hover:bg-gold text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
-              aria-label="Корзина"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="hidden sm:inline">Корзина</span>
-              {cartCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-gold text-white text-[10px] font-bold leading-none">
-                  {cartCount}
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-sale text-white text-[10px] font-bold flex items-center justify-center">
+                  {wishlistCount}
                 </span>
               )}
-            </button>
+            </Link>
           </div>
         </div>
       </div>

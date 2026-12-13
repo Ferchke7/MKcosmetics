@@ -70,14 +70,6 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
 
   const currentPhoto = photos[activeIdx] || photos[0];
   const displayTitle = product.title || product.name || 'Товар';
-  const cleanExcerpt = useMemo(() => {
-    if (!product.excerpt) return '';
-    return product.excerpt
-      .replace(/^\s*описание\s*:\s*/i, '')
-      .replace(/^[•\-–*]\s*/, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }, [product.excerpt]);
 
   const imgRef = useRef<HTMLImageElement>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -156,7 +148,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   return (
-    <div className="group min-w-0 flex flex-col justify-between bg-paper rounded-2xl border border-line/90 p-2.5 sm:p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft-lg hover:border-gold/40">
+    <div className="group flex flex-col justify-between bg-paper rounded-card border border-line p-2.5 sm:p-3 transition-all duration-300 hover:shadow-soft-lg hover:border-gold/30">
       <div>
         {/* Photo Stage: 4:5 vertical framing for K-Beauty bottles & sets + swipe/hover gallery */}
         <div
@@ -272,9 +264,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </Link>
 
         {/* Excerpt */}
-        {cleanExcerpt && (
-          <p className="text-xs text-muted line-clamp-2 mt-1 leading-relaxed break-words">
-            {cleanExcerpt}
+        {product.excerpt && (
+          <p className="text-xs text-muted line-clamp-2 mt-1 leading-relaxed">
+            {product.excerpt}
           </p>
         )}
       </div>
@@ -322,10 +314,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             <button
               type="button"
               onClick={() => onAddToCart(product)}
-              className={`shrink-0 h-8 sm:h-9 px-3 sm:px-3.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer ${
+              className={`shrink-0 h-8 sm:h-8.5 px-2.5 sm:px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer ${
                 inCartCount > 0
                   ? 'bg-gold text-white shadow-xs'
-                  : 'bg-[#181614] text-white hover:bg-gold'
+                  : 'border border-gold text-gold hover:bg-gold hover:text-white bg-paper'
               }`}
               title="Добавить в корзину"
             >

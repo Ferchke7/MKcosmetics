@@ -220,7 +220,7 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
       {/* 2. Main Sticky Bar */}
       <div
         ref={barRef}
-        className={`sticky top-0 bg-[#FAF7F2]/95 backdrop-blur-md border-y border-line shadow-2xs transition-all duration-200 ${
+        className={`sticky top-0 bg-[#FAF8F5] border-y border-[#E8E4DC] shadow-sm transition-all duration-200 ${
           showSuggestions || activeMenu ? 'z-40' : 'z-30'
         }`}
       >

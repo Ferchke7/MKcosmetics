@@ -28,19 +28,19 @@ export const FeatureBadgesBar: React.FC = () => {
   ];
 
   return (
-    <div className="bg-[#FAF7F2] border-b border-line py-5 sm:py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div className="bg-[#FAF7F2] border-b border-line py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {features.map((f, i) => {
           const content = (
-            <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-paper border border-line/90 shadow-2xs transition-all hover:border-gold/40 hover:shadow-soft">
-              <div className="w-10 h-10 rounded-full bg-[#FBF5EC] flex items-center justify-center shrink-0 border border-line/70">
+            <div className="flex items-start gap-3.5 p-3 rounded-2xl transition-all hover:bg-white/80">
+              <div className="w-10 h-10 rounded-full bg-sand flex items-center justify-center shrink-0 border border-line">
                 {f.icon}
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-ink">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-ink">
                   {f.title}
                 </h4>
-                <p className="text-xs text-muted mt-0.5 leading-snug">
+                <p className="text-xs sm:text-sm text-muted mt-0.5 leading-snug">
                   {f.desc}
                 </p>
               </div>

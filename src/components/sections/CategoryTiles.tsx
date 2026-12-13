@@ -34,16 +34,14 @@ export const CategoryTiles: React.FC<CategoryTilesProps> = ({ categories }) => {
             <Link
               key={c.id}
               to={`/catalog?categorySlug=${c.slug}`}
-              className="group flex flex-col items-center text-center p-4 rounded-2xl bg-paper border border-line/90 hover:border-gold/50 hover:-translate-y-0.5 hover:shadow-soft-lg transition-all duration-300 cursor-pointer active:scale-95 touch-manipulation select-none"
+              className="group flex flex-col items-center text-center p-4 rounded-card bg-paper border border-line hover:border-gold hover:shadow-soft transition-all duration-300 cursor-pointer active:scale-95 touch-manipulation select-none"
             >
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-line/60 p-1.5 mb-3 shrink-0 flex items-center justify-center">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-cream-soft mb-3 shrink-0 flex items-center justify-center">
                 {c.photo ? (
                   <img
                     src={c.photo}
                     alt={c.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                 ) : (
                   <Grid className="w-6 h-6 text-muted group-hover:text-gold transition-colors" />
