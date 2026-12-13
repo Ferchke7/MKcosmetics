@@ -37,9 +37,30 @@ jobs:
         with:
           go-version-file: 'go.mod'
 
-      - name: Build Go server
+      - name: Run Go security tests
+        run: go test ./server/internal/delivery/http/middleware/...
+
+      - name: Build Go server (linux/amd64)
         run: |
-          go build -v -o server_bin ./server/cmd/server
+          mkdir -p bin
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o bin/mkcosmetics ./server/cmd/server
+
+      - name: Build Caddy with Coraza OWASP CRS WAF (linux/amd64)
+        run: |
+          go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 xcaddy build \
+            --with github.com/corazawaf/coraza-caddy/v2 \
+            --output bin/caddy
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: |
+            dist/
+            bin/mkcosmetics
+            bin/caddy
+          retention-days: 1
 
   deploy:
     name: Deploy to Production
@@ -52,6 +73,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: .
+
+      - name: Ensure executable permissions on binaries
+        run: chmod +x bin/mkcosmetics bin/caddy
 
       - name: Configure SSH
         run: |
@@ -71,14 +101,12 @@ jobs:
 
       - name: Sync files to remote server
         run: |
-          echo "=== [1/2] Syncing changed files via rsync ==="
+          echo "=== [1/2] Syncing changed files & pre-built binaries via rsync ==="
           rsync -avz --delete \
             -e "ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -o ServerAliveCountMax=5" \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='node_modules/' \
-            --exclude='dist/' \
-            --exclude='bin/' \
             --exclude='*.db*' \
             --exclude='data/' \
             --exclude='data' \
