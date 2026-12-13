@@ -33,7 +33,7 @@ mkkoreacosmetic.com {
             SecRequestBodyNoFilesLimit 2097152
             SecRequestBodyLimitAction ProcessPartial
             SecAuditEngine RelevantOnly
-            SecAuditLogRelevantStatus "^(?:5|4(?!04))"
+            SecAuditLogRelevantStatus "^(5|40[0-35-9]|4[1-9])"
         `
     }
 
