@@ -89,12 +89,12 @@ export const HeroSlider: React.FC = () => {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-cream-deep border-b border-line select-none touch-pan-y group"
+      className="relative w-full bg-[#FAF7F2] pt-4 sm:pt-6 pb-2 px-4 sm:px-6 lg:px-8 select-none touch-pan-y group"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       <div
-        className={`w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] bg-gradient-to-r ${active.bgGradient} flex items-center transition-colors duration-700 ease-out py-12 px-6 sm:px-12 lg:px-20 relative overflow-hidden`}
+        className={`max-w-7xl mx-auto rounded-3xl border border-line shadow-soft min-h-[380px] sm:min-h-[450px] lg:min-h-[490px] bg-gradient-to-r ${active.bgGradient} flex items-center transition-colors duration-700 ease-out py-10 sm:py-12 px-6 sm:px-12 lg:px-16 relative overflow-hidden`}
       >
         {/* Dynamic AI Skincare Photo with Seamless Gradient Blend */}
         <div className="absolute right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-3/5 overflow-hidden pointer-events-none">
@@ -106,19 +106,13 @@ export const HeroSlider: React.FC = () => {
               alt={active.title}
               loading="eager"
               // @ts-ignore
-              fetchPriority="high"
+              fetchpriority="high"
               decoding="async"
               className="w-full h-full object-cover object-[center_right] animate-in fade-in zoom-in-105 duration-1000 transform transition-transform"
             />
           </picture>
-          {/* Subtle warm luxury gradients to smoothly blend into left content & edges */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5] via-[#FAF8F5]/80 sm:via-[#FAF8F5]/50 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5]/40 via-transparent to-[#FAF8F5]/30" />
-        </div>
-
-        {/* Subtle Luxury Pattern & Watermark */}
-        <div className="watermark right-12 top-1/2 -translate-y-1/2 hidden xl:block opacity-20 pointer-events-none text-white">
-          Korea
+          {/* Seamless warm luxury gradient so there is no hard vertical seam */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F7F1E7] via-[#F7F1E7]/85 sm:via-[#F7F1E7]/55 to-transparent" />
         </div>
 
         {/* Left Content */}
