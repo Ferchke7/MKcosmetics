@@ -10,7 +10,8 @@ RUN bun run build
 FROM golang:alpine AS backend-builder
 WORKDIR /app
 ENV GOTOOLCHAIN=auto \
-    GOPROXY=https://proxy.golang.org,direct \
+    GOPROXY=https://goproxy.io,https://goproxy.cn,direct \
+    GOSUMDB=off \
     CGO_ENABLED=0
 
 COPY go.mod go.sum ./
