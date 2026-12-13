@@ -48,7 +48,7 @@ jobs:
       - name: Build Caddy with Coraza OWASP CRS WAF (linux/amd64)
         run: |
           go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 xcaddy build \
+          GOTOOLCHAIN=auto CGO_ENABLED=0 GOOS=linux GOARCH=amd64 xcaddy build \
             --with github.com/corazawaf/coraza-caddy/v2 \
             --output bin/caddy
 
