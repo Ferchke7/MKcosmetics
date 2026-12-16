@@ -7,7 +7,7 @@ import { FeatureBadgesBar } from '../../components/sections/FeatureBadgesBar';
 import { SpotlightRail } from '../../components/sections/SpotlightRail';
 import { BrandStage } from '../../components/sections/BrandStage';
 import { CategoryTiles } from '../../components/sections/CategoryTiles';
-import { StoryInNumbers } from '../../components/sections/StoryInNumbers';
+import { SocialContactsSection } from '../../components/sections/SocialContactsSection';
 import { SeoContentSection } from '../../components/sections/SEO/SeoContentSection';
 import { FAQ } from '../../components/sections/FAQ/FAQ';
 import { SEOHead } from '../../components/common/SEOHead';
@@ -158,8 +158,8 @@ export const HomePage: React.FC = () => {
         </>
       )}
 
-      {/* 7. Wellbeing X: Our Story In Numbers */}
-      <StoryInNumbers />
+      {/* 7. Social Contacts — Prominent Telegram / Instagram / WhatsApp */}
+      <SocialContactsSection />
 
       {/* 8. Comprehensive SEO & LSI Semantic Block */}
       <SeoContentSection />

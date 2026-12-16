@@ -12,6 +12,7 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CatalogBar } from '../components/layout/CatalogBar';
 import { CartDrawer } from '../components/cart/CartDrawer';
+import { MobileSocialDock } from '../components/layout/MobileSocialDock';
 
 // Critical Core Pages (Eagerly Loaded)
 import { HomePage } from '../pages/Home/HomePage';
@@ -73,7 +74,7 @@ const StorefrontLayout: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-ink font-sans selection:bg-gold/20 selection:text-ink">
+    <div className="min-h-screen flex flex-col bg-[#FCF9F5] text-ink font-sans selection:bg-gold/20 selection:text-ink pb-16 md:pb-0">
       {/* Luxury Korean Header */}
       <Header
         cartCount={cartCount}
@@ -96,6 +97,9 @@ const StorefrontLayout: React.FC = () => {
 
       {/* Footer */}
       <Footer />
+
+      {/* Global Social Dock (Mobile Sticky Bar + Desktop Floating Telegram) */}
+      <MobileSocialDock />
 
       {/* Global Shopping Cart Drawer */}
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />

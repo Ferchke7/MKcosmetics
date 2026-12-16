@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { TelegramSvg } from '../ui/SocialIcons';
 
 interface Slide {
   id: number;
@@ -88,112 +89,96 @@ export const HeroSlider: React.FC = () => {
   const active = slides[current];
 
   return (
-    <div
-      className="relative w-full overflow-hidden bg-cream-deep border-b border-line select-none touch-pan-y group"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
+    <div className="bg-[#FCF9F5] pt-3 sm:pt-5 pb-4 sm:pb-6 px-3 sm:px-6 lg:px-8">
       <div
-        className={`w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] bg-gradient-to-r ${active.bgGradient} flex items-center transition-colors duration-700 ease-out py-12 px-6 sm:px-12 lg:px-20 relative overflow-hidden`}
+        className="relative max-w-7xl mx-auto rounded-[24px] sm:rounded-[32px] overflow-hidden bg-[#F2E7DF] shadow-soft-lg select-none touch-pan-y group"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
-        {/* Dynamic AI Skincare Photo with Seamless Gradient Blend */}
-        <div className="absolute right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-3/5 overflow-hidden pointer-events-none">
-          <picture>
-            <source srcSet={active.imageWebp} type="image/webp" />
-            <img
-              key={active.imageWebp}
-              src={active.imageWebp}
-              alt={active.title}
-              loading="eager"
-              // @ts-ignore
-              fetchPriority="high"
-              decoding="async"
-              className="w-full h-full object-cover object-[center_right] animate-in fade-in zoom-in-105 duration-1000 transform transition-transform"
-            />
-          </picture>
-          {/* Subtle warm luxury gradients to smoothly blend into left content & edges */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5] via-[#FAF8F5]/80 sm:via-[#FAF8F5]/50 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5]/40 via-transparent to-[#FAF8F5]/30" />
-        </div>
-
-        {/* Subtle Luxury Pattern & Watermark */}
-        <div className="watermark right-12 top-1/2 -translate-y-1/2 hidden xl:block opacity-20 pointer-events-none text-white">
-          Korea
-        </div>
-
-        {/* Left Content */}
-        <div className="max-w-xl sm:max-w-2xl z-10 space-y-4 sm:space-y-6 relative">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-paper/90 backdrop-blur-sm border border-line text-xs font-bold text-gold uppercase tracking-[0.16em] shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{active.eyebrow}</span>
+        <div
+          className={`w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] bg-gradient-to-r ${active.bgGradient} flex items-end sm:items-center transition-colors duration-700 ease-out py-8 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden`}
+        >
+          {/* Editorial Skincare Photo with Seamless Porcelain Veil */}
+          <div className="absolute right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-3/5 overflow-hidden pointer-events-none">
+            <picture>
+              <source srcSet={active.imageWebp} type="image/webp" />
+              <img
+                key={active.imageWebp}
+                src={active.imageWebp}
+                alt={active.title}
+                loading="eager"
+                // @ts-ignore
+                fetchPriority="high"
+                decoding="async"
+                className="w-full h-full object-cover object-[center_right] animate-in fade-in zoom-in-105 duration-1000 transform transition-transform"
+              />
+            </picture>
+            <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-[#FCF9F5] via-[#FCF9F5]/80 sm:via-[#FCF9F5]/55 to-transparent" />
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl xl:text-7xl text-ink font-bold leading-[1.1] tracking-tight drop-shadow-xs">
-            {active.title}
-          </h1>
+          {/* Left Content — Clean, Airy, No AI Slop */}
+          <div className="max-w-xl sm:max-w-2xl z-10 space-y-4 sm:space-y-5 relative pb-4 sm:pb-0">
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-[68px] text-ink font-semibold leading-[1.06] tracking-tight">
+              {active.title}
+            </h1>
 
-          <p className="text-sm sm:text-base lg:text-lg text-ink/80 leading-relaxed max-w-xl font-normal drop-shadow-xs">
-            {active.subtitle}
-          </p>
+            <p className="text-sm sm:text-base text-muted leading-relaxed max-w-lg font-medium">
+              {active.subtitle}
+            </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
-            <Link
-              to={active.link}
-              className="inline-flex items-center gap-2.5 h-12 sm:h-13 px-8 rounded-full bg-[#191A15] hover:bg-kraft text-[#FAF7F2] text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all shadow-md hover:shadow-lg"
-            >
-              <span>{active.buttonText}</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-            </Link>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                to={active.link}
+                className="inline-flex items-center gap-2 h-11 sm:h-12 px-6 sm:px-8 rounded-full bg-ink-deep hover:bg-kraft text-[#FCF9F5] text-xs sm:text-sm font-bold transition-all shadow-soft hover:shadow-soft-lg"
+              >
+                <span>{active.buttonText}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
 
-            <a
-              href="https://t.me/mkcosmetkor"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 h-12 sm:h-13 px-6 rounded-full bg-white/90 hover:bg-white border border-line text-ink text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all shadow-sm"
-            >
-              <span>Telegram: @mkcosmetkor</span>
-            </a>
+              <a
+                href="https://t.me/mkcosmetkor"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 h-11 sm:h-12 px-5 sm:px-6 rounded-full bg-[#2AABEE] hover:brightness-105 text-white text-xs sm:text-sm font-bold transition-all shadow-soft"
+              >
+                <TelegramSvg className="w-4 h-4 shrink-0" />
+                <span>Telegram</span>
+              </a>
+            </div>
           </div>
-        </div>
 
-        {/* Floating Luxury Pill Badge on bottom-right of banner */}
-        <div className="hidden lg:flex items-center gap-2.5 absolute right-14 bottom-10 z-10 bg-paper/90 backdrop-blur-md px-4 py-2 rounded-full border border-line shadow-md text-xs font-semibold text-ink animate-in fade-in duration-500">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-gold">✦</span>
-          <span>{active.badge}</span>
-        </div>
+          {/* Desktop Prev/Next Arrows */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Предыдущий слайд"
+            className="hidden sm:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper border border-line text-ink hover:text-gold items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-all cursor-pointer active:scale-90"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Следующий слайд"
+            className="hidden sm:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper border border-line text-ink hover:text-gold items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-all cursor-pointer active:scale-90"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
 
-        {/* Desktop Prev/Next Arrows */}
-        <button
-          type="button"
-          onClick={goPrev}
-          aria-label="Предыдущий слайд"
-          className="hidden sm:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper border border-line text-ink hover:text-gold items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-all cursor-pointer active:scale-90"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          onClick={goNext}
-          aria-label="Следующий слайд"
-          className="hidden sm:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper border border-line text-ink hover:text-gold items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-all cursor-pointer active:scale-90"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-
-        {/* Slide Indicators */}
-        <div className="absolute left-6 sm:left-12 lg:left-20 bottom-4 sm:bottom-6 z-10 flex items-center gap-2">
-          {slides.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setCurrent(idx)}
-              aria-label={`Slide ${idx + 1}`}
-              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                current === idx ? 'w-8 bg-gold' : 'w-2 bg-ink/20 hover:bg-ink/40'
-              }`}
-            />
-          ))}
+          {/* Slide Indicators */}
+          <div className="absolute left-5 sm:left-12 lg:left-16 bottom-4 sm:bottom-6 z-10 flex items-center gap-2">
+            {slides.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setCurrent(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  current === idx ? 'w-8 bg-gold' : 'w-2 bg-ink/20 hover:bg-ink/40'
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>

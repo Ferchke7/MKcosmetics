@@ -1,68 +1,25 @@
 import React from 'react';
-import { Truck, ShieldCheck, Warehouse, Send } from 'lucide-react';
-import { BRAND_CONFIG } from '../../core/constants/brand';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 export const FeatureBadgesBar: React.FC = () => {
-  const features = [
-    {
-      icon: <Truck className="w-5 h-5 text-kraft" />,
-      title: 'Доставка по всему миру',
-      desc: 'Курьер по Корее, авиа-карго и экспресс-отправка в любую точку мира',
-    },
-    {
-      icon: <Warehouse className="w-5 h-5 text-kraft" />,
-      title: 'Прямые поставки',
-      desc: 'Отгрузки напрямую из Южной Кореи без посредников',
-    },
-    {
-      icon: <ShieldCheck className="w-5 h-5 text-kraft" />,
-      title: '100% Оригинал',
-      desc: 'Сертифицированная продукция с корейскими батч-кодами',
-    },
-    {
-      icon: <Send className="w-5 h-5 text-[#229ED9]" />,
-      title: 'Связь в Telegram',
-      desc: `${BRAND_CONFIG.telegramChannel || '@mkcosmetkor'} — консультации 24/7`,
-      link: BRAND_CONFIG.telegramChannelUrl,
-    },
-  ];
-
   return (
-    <div className="bg-[#FAF7F2] border-b border-line py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {features.map((f, i) => {
-          const content = (
-            <div className="flex items-start gap-3.5 p-3 rounded-2xl transition-all hover:bg-white/80">
-              <div className="w-10 h-10 rounded-full bg-sand flex items-center justify-center shrink-0 border border-line">
-                {f.icon}
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-ink">
-                  {f.title}
-                </h4>
-                <p className="text-xs sm:text-sm text-muted mt-0.5 leading-snug">
-                  {f.desc}
-                </p>
-              </div>
-            </div>
-          );
-
-          if (f.link) {
-            return (
-              <a
-                key={i}
-                href={f.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block"
-              >
-                {content}
-              </a>
-            );
-          }
-
-          return <div key={i}>{content}</div>;
-        })}
+    <div className="bg-blush border-y border-line py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+        <p className="text-xs sm:text-sm font-medium text-ink leading-relaxed">
+          Курьер по Корее 1–2 дня
+          <span className="mx-2 text-gold">·</span>
+          Самовывоз в Кванджу
+          <span className="mx-2 text-gold">·</span>
+          Авиадоставка по миру
+        </p>
+        <Link
+          to="/delivery"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gold hover:text-gold-hover transition-colors shrink-0"
+        >
+          <span>Подробнее</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
     </div>
   );
