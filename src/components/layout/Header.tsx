@@ -55,9 +55,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* 2. Main Header: Perfectly Balanced Symmetrical Luxury Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
-        <div className="flex items-center justify-between">
+      {/* 2. Main Header: Compact, Balanced Luxury Layout */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5">
+        <div className="flex items-center justify-between gap-2">
           {/* Left: Desktop Nav Links or Mobile Hamburger */}
           <div className="flex items-center gap-6">
             <button
@@ -114,11 +114,14 @@ export const Header: React.FC<HeaderProps> = ({
                 // @ts-ignore
                 fetchpriority="high"
                 decoding="sync"
-                width={80}
-                height={80}
-                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-contain rounded-full shadow-sm group-hover:scale-105 group-hover:shadow-md transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
+                width={52}
+                height={52}
+                className="h-11 w-11 sm:h-13 sm:w-13 md:h-14 md:w-14 object-contain rounded-full shadow-xs group-hover:scale-105 transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
               />
             </picture>
+            <span className="hidden sm:inline-block ml-2.5 font-serif text-lg md:text-xl font-bold tracking-[0.08em] text-ink">
+              MK KOREA COSMETIC
+            </span>
           </Link>
 
           {/* Right: Company Info & Wishlist */}
@@ -148,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <Link
               to="/wishlist"
-              className="relative p-2 rounded-card text-ink hover:text-gold transition-colors"
+              className="relative p-2 rounded-full text-ink hover:bg-blush hover:text-sale transition-colors"
               title="Избранное"
             >
               <Heart className="w-5 h-5" />
@@ -158,6 +161,21 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               )}
             </Link>
+
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-ink-deep hover:bg-kraft text-[#FCF9F5] text-xs font-bold transition-colors shadow-xs"
+              title="Корзина"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span className="hidden sm:inline">Корзина</span>
+              {cartCount > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-white/20 text-[11px] font-bold">
+                  {cartCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </div>

@@ -89,17 +89,17 @@ export const HeroSlider: React.FC = () => {
   const active = slides[current];
 
   return (
-    <div className="bg-[#FCF9F5] pt-3 sm:pt-5 pb-4 sm:pb-6 px-3 sm:px-6 lg:px-8">
+    <div className="bg-[#FCF9F5] pt-2.5 sm:pt-4 pb-3 sm:pb-5 px-3 sm:px-6 lg:px-8">
       <div
-        className="relative max-w-7xl mx-auto rounded-[24px] sm:rounded-[32px] overflow-hidden bg-[#F2E7DF] shadow-soft-lg select-none touch-pan-y group"
+        className="relative max-w-7xl mx-auto rounded-[22px] sm:rounded-[30px] overflow-hidden bg-[#F2E7DF] shadow-soft select-none touch-pan-y group"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className={`w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] bg-gradient-to-r ${active.bgGradient} flex items-end sm:items-center transition-colors duration-700 ease-out py-8 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden`}
+          className="w-full min-h-[340px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden"
         >
-          {/* Editorial Skincare Photo with Seamless Porcelain Veil */}
-          <div className="absolute right-0 top-0 bottom-0 w-full sm:w-2/3 lg:w-3/5 overflow-hidden pointer-events-none">
+          {/* Full-Bleed Editorial Photo — no vertical seam, clean framing on mobile & desktop */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <picture>
               <source srcSet={active.imageWebp} type="image/webp" />
               <img
@@ -110,26 +110,27 @@ export const HeroSlider: React.FC = () => {
                 // @ts-ignore
                 fetchPriority="high"
                 decoding="async"
-                className="w-full h-full object-cover object-[center_right] animate-in fade-in zoom-in-105 duration-1000 transform transition-transform"
+                className="w-full h-full object-cover object-center sm:object-right transition-transform duration-1000"
               />
             </picture>
-            <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-[#FCF9F5] via-[#FCF9F5]/80 sm:via-[#FCF9F5]/55 to-transparent" />
+            {/* Smooth continuous porcelain gradient veil */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#FCF9F5] via-[#FCF9F5]/80 to-[#FCF9F5]/10 sm:bg-gradient-to-r sm:from-[#FCF9F5] sm:via-[#FCF9F5]/75 sm:to-transparent" />
           </div>
 
           {/* Left Content — Clean, Airy, No AI Slop */}
-          <div className="max-w-xl sm:max-w-2xl z-10 space-y-4 sm:space-y-5 relative pb-4 sm:pb-0">
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-[68px] text-ink font-semibold leading-[1.06] tracking-tight">
+          <div className="max-w-lg sm:max-w-xl z-10 space-y-3 sm:space-y-4 relative pb-4 sm:pb-0">
+            <h1 className="font-serif text-[32px] sm:text-5xl lg:text-6xl text-ink font-semibold leading-[1.08] tracking-tight">
               {active.title}
             </h1>
 
-            <p className="text-sm sm:text-base text-muted leading-relaxed max-w-lg font-medium">
+            <p className="text-xs sm:text-sm lg:text-base text-muted leading-relaxed max-w-md font-medium line-clamp-2 sm:line-clamp-none">
               {active.subtitle}
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            <div className="pt-1.5 flex items-center gap-2.5 sm:gap-3">
               <Link
                 to={active.link}
-                className="inline-flex items-center gap-2 h-11 sm:h-12 px-6 sm:px-8 rounded-full bg-ink-deep hover:bg-kraft text-[#FCF9F5] text-xs sm:text-sm font-bold transition-all shadow-soft hover:shadow-soft-lg"
+                className="inline-flex items-center gap-2 h-10 sm:h-12 px-5 sm:px-7 rounded-full bg-ink-deep hover:bg-kraft text-[#FCF9F5] text-xs sm:text-sm font-bold transition-all shadow-soft"
               >
                 <span>{active.buttonText}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -139,9 +140,9 @@ export const HeroSlider: React.FC = () => {
                 href="https://t.me/mkcosmetkor"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 h-11 sm:h-12 px-5 sm:px-6 rounded-full bg-[#2AABEE] hover:brightness-105 text-white text-xs sm:text-sm font-bold transition-all shadow-soft"
+                className="inline-flex items-center gap-1.5 h-10 sm:h-12 px-4 sm:px-6 rounded-full bg-white/90 hover:bg-white border border-line text-ink text-xs sm:text-sm font-bold transition-all shadow-xs"
               >
-                <TelegramSvg className="w-4 h-4 shrink-0" />
+                <TelegramSvg className="w-4 h-4 text-[#2AABEE] shrink-0" />
                 <span>Telegram</span>
               </a>
             </div>
