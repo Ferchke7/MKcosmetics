@@ -42,7 +42,8 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-30 lg:static bg-paper/95 backdrop-blur-md lg:bg-paper border-b border-line text-ink">
+    <>
+    <header className="sticky top-0 z-30 lg:static bg-paper border-b border-line text-ink">
       {/* 1. Top Bar: Direct Social Handles (@mkcosmetkor, @muhabbat.kim.mk, WhatsApp) */}
       <div className="bg-ink-deep text-sand py-1.5 sm:py-2 px-2.5 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
@@ -243,12 +244,13 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden animate-in fade-in duration-200">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative w-4/5 max-w-xs bg-paper h-full shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
+    {/* Mobile Drawer Menu — rendered outside sticky <header> so fixed inset-0 always spans full viewport */}
+    {mobileMenuOpen && (
+      <div className="fixed inset-0 z-50 flex lg:hidden animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+        <div className="relative w-4/5 max-w-xs bg-paper h-[100dvh] shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-line mb-6">
                 <div className="flex items-center gap-3">
@@ -353,6 +355,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };
