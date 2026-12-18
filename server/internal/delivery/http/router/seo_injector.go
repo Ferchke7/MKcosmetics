@@ -99,6 +99,21 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
+	// 2a. Clean Category Path: /catalog/<categorySlug> -> Full SSR + self-canonical
+	if strings.HasPrefix(path, "/catalog/") {
+		catSlug := strings.Trim(strings.TrimPrefix(path, "/catalog/"), "/")
+		if catSlug == "" || catSlug == "all" {
+			http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
+			return true
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		rendered := inj.injectCatalogSEO(ctx, rawHTML, "", catSlug)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(rendered)
+		return true
+	}
+
 	if path == "/catalog" {
 		query := r.URL.Query()
 
@@ -109,11 +124,14 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 			return true
 		}
 
-		// Legacy ?category=... -> 301 Permanent Redirect to canonical ?categorySlug=...
-		if query.Has("category") && !query.Has("categorySlug") {
-			legacyCat := strings.TrimSpace(query.Get("category"))
-			if legacyCat != "" {
-				http.Redirect(w, r, "/catalog?categorySlug="+encodeURIComponent(legacyCat), http.StatusMovedPermanently)
+		// Legacy ?category=... or ?categorySlug=... (without brand/q) -> 301 to clean /catalog/<slug>
+		if (query.Has("category") || query.Has("categorySlug")) && !query.Has("brand") && q == "" {
+			catSlug := strings.TrimSpace(query.Get("categorySlug"))
+			if catSlug == "" {
+				catSlug = strings.TrimSpace(query.Get("category"))
+			}
+			if catSlug != "" && catSlug != "all" {
+				http.Redirect(w, r, "/catalog/"+url.PathEscape(catSlug), http.StatusMovedPermanently)
 			} else {
 				http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
 			}
@@ -151,6 +169,27 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
+
+		// Normalize brand casing/slug (e.g. su:m37 -> SU:M37, no.-9 -> No. 9) via 301
+		if trimmedBrand != "" && inj.catalogRepo != nil {
+			if brands, err := inj.catalogRepo.GetBrands(ctx); err == nil {
+				lowerReq := strings.ToLower(trimmedBrand)
+				for _, b := range brands {
+					canon := strings.TrimSpace(b.Name)
+					if canon == "" {
+						continue
+					}
+					if strings.ToLower(canon) == lowerReq || strings.ToLower(strings.TrimSpace(b.Slug)) == lowerReq {
+						if trimmedBrand != canon {
+							http.Redirect(w, r, "/catalog?brand="+encodeURIComponent(canon), http.StatusMovedPermanently)
+							return true
+						}
+						break
+					}
+				}
+			}
+		}
+
 		rendered := inj.injectCatalogSEO(ctx, rawHTML, trimmedBrand, cat)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(rendered)
@@ -683,10 +722,21 @@ func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, b
 		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?brand=%s", encodeURIComponent(brand))
 		h1Text = fmt.Sprintf("Корейская косметика %s — оригинал со склада в Южной Корее", brand)
 	} else if category != "" {
-		titleText = fmt.Sprintf("Корейская косметика %s — каталог со склада в Южной Корее | MK KOREA COSMETIC", category)
-		descText = fmt.Sprintf("Каталог средств %s от ведущих корейских брендов. Доставка напрямую из Южной Кореи со склада в Россию, Казахстан, Узбекистан и СНГ.", category)
-		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog?categorySlug=%s", encodeURIComponent(category))
-		h1Text = fmt.Sprintf("Каталог: %s — корейская косметика из Южной Кореи", category)
+		catDisplay := category
+		if inj.catalogRepo != nil {
+			if cats, err := inj.catalogRepo.GetCategories(ctx); err == nil {
+				for _, c := range cats {
+					if c.Slug == category && strings.TrimSpace(c.Title) != "" {
+						catDisplay = strings.TrimSpace(c.Title)
+						break
+					}
+				}
+			}
+		}
+		titleText = fmt.Sprintf("%s — корейская косметика со склада в Южной Корее | MK KOREA COSMETIC", catDisplay)
+		descText = fmt.Sprintf("Каталог категории «%s» от ведущих корейских брендов. Прямые поставки из Южной Кореи, доставка по Корее 1–2 дня и авиадоставка по миру.", catDisplay)
+		canonicalURL = fmt.Sprintf("https://mkkoreacosmetic.com/catalog/%s", url.PathEscape(category))
+		h1Text = fmt.Sprintf("%s — корейская косметика из Южной Кореи", catDisplay)
 	}
 
 	metaTags := fmt.Sprintf(`
@@ -733,7 +783,7 @@ func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, b
 		filter := repository.CatalogFilter{
 			CategorySlug: category,
 			Page:         1,
-			PageSize:     24,
+			PageSize:     48,
 			IncludeAdmin: false,
 		}
 		if brand != "" {

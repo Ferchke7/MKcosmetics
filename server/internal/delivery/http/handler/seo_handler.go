@@ -244,7 +244,7 @@ func (h *SEOHandler) GetSitemapCategoriesXML(w http.ResponseWriter, r *http.Requ
 				continue
 			}
 			urlSet.URLs = append(urlSet.URLs, SitemapURL{
-				Loc:        fmt.Sprintf("%s/catalog?categorySlug=%s", baseURL, cat.Slug),
+				Loc:        fmt.Sprintf("%s/catalog/%s", baseURL, url.PathEscape(cat.Slug)),
 				LastMod:    today,
 				ChangeFreq: "daily",
 				Priority:   "0.8",
