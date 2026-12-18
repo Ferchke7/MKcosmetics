@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ShoppingBag, Heart, Menu, X, Phone, Send } from 'lucide-react';
 import { BRAND_CONFIG } from '../../core/constants/brand';
 import { InstagramIcon } from '../ui/InstagramIcon';
-import { SocialCircleLinks } from '../ui/SocialIcons';
+import { SocialCircleLinks, TelegramSvg, InstagramSvg, WhatsAppSvg } from '../ui/SocialIcons';
 
 interface HeaderProps {
   cartCount: number;
@@ -43,13 +43,45 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 lg:static bg-paper/95 backdrop-blur-md lg:bg-paper border-b border-line text-ink">
-      {/* 1. Top Bar: Clean Warm Cocoa Strip + Social Icons (Desktop/Tablet) */}
-      <div className="hidden sm:block bg-ink-deep text-sand py-2 px-3 sm:px-6 lg:px-8">
+      {/* 1. Top Bar: Always-visible Social Links on Mobile & Desktop */}
+      <div className="bg-ink-deep text-sand py-1.5 sm:py-2 px-3 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <span className="text-[11px] sm:text-xs font-medium tracking-wide text-sand/90 truncate">
+          {/* Mobile: Direct tappable social links to drive traffic */}
+          <div className="flex sm:hidden items-center justify-center gap-2 w-full">
+            <a
+              href={BRAND_CONFIG.telegramChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[11px] font-semibold transition-colors"
+            >
+              <TelegramSvg className="w-3.5 h-3.5 text-[#38B6F1] shrink-0" />
+              <span>Telegram</span>
+            </a>
+            <a
+              href={BRAND_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[11px] font-semibold transition-colors"
+            >
+              <InstagramSvg className="w-3.5 h-3.5 text-[#F472B6] shrink-0" />
+              <span>Instagram</span>
+            </a>
+            <a
+              href={BRAND_CONFIG.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[11px] font-semibold transition-colors"
+            >
+              <WhatsAppSvg className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
+
+          {/* Desktop/Tablet */}
+          <span className="hidden sm:inline text-xs font-medium tracking-wide text-sand/90 truncate">
             Оригинальная корейская косметика · Доставка по всему миру
           </span>
-          <div className="shrink-0">
+          <div className="hidden sm:block shrink-0">
             <SocialCircleLinks size="sm" />
           </div>
         </div>
