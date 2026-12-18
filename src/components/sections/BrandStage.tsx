@@ -34,38 +34,24 @@ export const BrandStage: React.FC<BrandStageProps> = ({
   const defaultDesc = description || `Эксклюзивная линейка средств бренда ${brand} напрямую из Южной Кореи. Проверенные формулы и оригинальное качество от ведущих лабораторий.`;
 
   return (
-    <section className="py-14 sm:py-16 bg-paper border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Brand Stage Banner */}
-        <div className="bg-cream-soft rounded-2xl border border-line p-6 sm:p-10 mb-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-          <div className="watermark right-4 top-1/2 -translate-y-1/2">{brand.split(' ')[0]}</div>
-
-          <div className="relative z-10 max-w-xl text-center md:text-left">
-            <span className="eyebrow inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Бренд каталога</span>
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ink mt-2">
-              {brand}
-            </h2>
-            <p className="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
-              {defaultDesc}
-            </p>
-          </div>
-
-          <div className="relative z-10 shrink-0">
-            <Link
-              to={`/catalog?brand=${encodeURIComponent(brand)}`}
-              className="btn-outline h-11 px-6 text-xs font-bold inline-flex items-center gap-2"
-            >
-              <span>Все товары {brand} ({count})</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+    <section className="py-10 sm:py-16 bg-[#FCF9F5] border-b border-line/70">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        {/* Clean Editorial Brand Header — No broken watermark or AI-slop paragraph */}
+        <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
+          <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-ink leading-tight">
+            {brand}
+          </h2>
+          <Link
+            to={`/catalog?brand=${encodeURIComponent(brand)}`}
+            className="shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gold hover:underline"
+          >
+            <span>Все ({count})</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         {/* 4 Brand Goods Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
           {products.slice(0, 4).map((p) => (
             <ProductCard
               key={p.id}

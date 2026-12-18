@@ -11,46 +11,44 @@ export const CategoryTiles: React.FC<CategoryTilesProps> = ({ categories }) => {
   if (!categories || categories.length === 0) return null;
 
   return (
-    <section className="py-14 sm:py-16 bg-cream-soft border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="flex items-end justify-between mb-8 pb-4 border-b border-line">
-          <div>
-            <p className="eyebrow">Категории ухода</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-ink mt-1">
-              Направления каталога
-            </h2>
-          </div>
+    <section className="py-6 sm:py-14 bg-[#FCF9F5] border-b border-line/70">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <header className="flex items-end justify-between mb-4 sm:mb-8">
+          <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-ink">
+            Категории
+          </h2>
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-gold hover:underline"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-gold hover:underline"
           >
             <span>Весь каталог</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </header>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        {/* Mobile: Horizontal Circular Story-Style Scroll (Figma v5) | Desktop: 6-col Grid */}
+        <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-5 overflow-x-auto no-scrollbar pb-1 -mx-3 px-3 sm:mx-0 sm:px-0">
           {categories.slice(0, 12).map((c) => (
             <Link
               key={c.id}
               to={`/catalog?categorySlug=${c.slug}`}
-              className="group flex flex-col items-center text-center p-4 rounded-card bg-paper border border-line hover:border-gold hover:shadow-soft transition-all duration-300 cursor-pointer active:scale-95 touch-manipulation select-none"
+              className="group shrink-0 w-[84px] sm:w-auto flex flex-col items-center text-center sm:p-4 sm:rounded-card sm:bg-white sm:border sm:border-line/80 sm:hover:border-gold sm:hover:shadow-soft transition-all duration-300 cursor-pointer active:scale-95 touch-manipulation select-none"
             >
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-cream-soft mb-3 shrink-0 flex items-center justify-center">
+              <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full p-0.5 ring-2 ring-gold/35 group-hover:ring-gold bg-white mb-2 sm:mb-3 shrink-0 flex items-center justify-center overflow-hidden shadow-2xs transition-all">
                 {c.photo ? (
                   <img
                     src={c.photo}
                     alt={c.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full rounded-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
                   <Grid className="w-6 h-6 text-muted group-hover:text-gold transition-colors" />
                 )}
               </div>
-              <h3 className="font-semibold text-sm sm:text-base text-ink group-hover:text-gold transition-colors line-clamp-1">
+              <h3 className="font-medium text-xs sm:text-sm text-ink group-hover:text-gold transition-colors line-clamp-2 sm:line-clamp-1 leading-tight">
                 {c.title}
               </h3>
-              <span className="text-xs text-muted mt-1">{c.count} товаров</span>
+              <span className="hidden sm:inline text-xs text-muted mt-1">{c.count} товаров</span>
             </Link>
           ))}
         </div>

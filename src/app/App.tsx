@@ -74,7 +74,7 @@ const StorefrontLayout: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FCF9F5] text-ink font-sans selection:bg-gold/20 selection:text-ink pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#FCF9F5] text-ink font-sans selection:bg-gold/20 selection:text-ink">
       {/* Luxury Korean Header */}
       <Header
         cartCount={cartCount}

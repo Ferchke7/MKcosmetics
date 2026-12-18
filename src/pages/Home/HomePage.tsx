@@ -87,7 +87,10 @@ export const HomePage: React.FC = () => {
         <HomeCatalogSkeleton />
       ) : (
         <>
-          {/* 2. Spotlight: Hits / Хиты каталога */}
+          {/* 2. Category Circular Navigation (Figma v5: right after Hero & Delivery) */}
+          <CategoryTiles categories={data.categories} />
+
+          {/* 3. Spotlight: Hits / Хиты каталога */}
           <SpotlightRail
             eyebrow="Выбор MK Cosmetics"
             title="Хиты продаж"
@@ -105,7 +108,7 @@ export const HomePage: React.FC = () => {
             cartItemsCount={getInCartCount}
           />
 
-          {/* 3. Brand Spotlight Stage #1 */}
+          {/* 4. Brand Spotlight Stage #1 */}
           {firstBrand && (
             <BrandStage
               brand={firstBrand.brand}
@@ -119,9 +122,6 @@ export const HomePage: React.FC = () => {
               cartItemsCount={getInCartCount}
             />
           )}
-
-          {/* 4. Category Grid Navigation */}
-          <CategoryTiles categories={data.categories} />
 
           {/* 5. Spotlight: Ready Sets / Наборы */}
           <SpotlightRail

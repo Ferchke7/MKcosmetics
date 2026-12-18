@@ -217,11 +217,11 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
         />
       )}
 
-      {/* 2. Main Sticky Bar */}
+      {/* 2. Main Bar (sticky on desktop/tablet only; scrolls cleanly on mobile) */}
       <div
         ref={barRef}
-        className={`sticky top-0 bg-[#FAF8F5] border-y border-[#E8E4DC] shadow-sm transition-all duration-200 ${
-          showSuggestions || activeMenu ? 'z-40' : 'z-30'
+        className={`relative sm:sticky sm:top-0 bg-[#FCF9F5] border-b border-line/80 transition-all duration-200 ${
+          showSuggestions || activeMenu ? 'z-40' : 'z-20 sm:z-30'
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 relative">

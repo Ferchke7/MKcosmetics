@@ -42,14 +42,14 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="bg-paper border-b border-line text-ink">
-      {/* 1. Top Bar: Clean Warm Cocoa Strip + Social Icons */}
-      <div className="bg-ink-deep text-sand py-2 px-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 lg:static bg-paper/95 backdrop-blur-md lg:bg-paper border-b border-line text-ink">
+      {/* 1. Top Bar: Clean Warm Cocoa Strip + Social Icons (Desktop/Tablet) */}
+      <div className="hidden sm:block bg-ink-deep text-sand py-2 px-3 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <span className="text-[11px] sm:text-xs font-medium tracking-wide text-sand/90 truncate">
             Оригинальная корейская косметика · Доставка по всему миру
           </span>
-          <div className="hidden sm:block shrink-0">
+          <div className="shrink-0">
             <SocialCircleLinks size="sm" />
           </div>
         </div>
@@ -57,13 +57,13 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Main Header: Compact, Balanced Luxury Layout */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="relative flex items-center justify-between gap-2 min-h-[44px]">
           {/* Left: Desktop Nav Links or Mobile Hamburger */}
           <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-card border border-line text-ink hover:text-gold hover:border-gold"
+              className="lg:hidden p-2 rounded-full border border-line/80 text-ink hover:text-gold hover:border-gold"
               aria-label="Меню"
             >
               <Menu className="w-5 h-5" />
@@ -103,8 +103,12 @@ export const Header: React.FC<HeaderProps> = ({
             </nav>
           </div>
 
-          {/* Center: Brand Logo Emblem */}
-          <Link to="/" className="flex items-center justify-center group py-0.5" title="MK KOREA COSMETIC">
+          {/* Center: Brand Logo Emblem (dead-center on mobile) */}
+          <Link
+            to="/"
+            className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex items-center justify-center group py-0.5"
+            title="MK KOREA COSMETIC"
+          >
             <picture>
               <source srcSet="/logo.webp" type="image/webp" />
               <img
@@ -114,12 +118,12 @@ export const Header: React.FC<HeaderProps> = ({
                 // @ts-ignore
                 fetchpriority="high"
                 decoding="sync"
-                width={52}
-                height={52}
-                className="h-11 w-11 sm:h-13 sm:w-13 md:h-14 md:w-14 object-contain rounded-full shadow-xs group-hover:scale-105 transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
+                width={44}
+                height={44}
+                className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 object-contain rounded-full shadow-xs group-hover:scale-105 transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
               />
             </picture>
-            <span className="hidden sm:inline-block ml-2.5 font-serif text-lg md:text-xl font-bold tracking-[0.08em] text-ink">
+            <span className="hidden lg:inline-block ml-2.5 font-serif text-lg md:text-xl font-bold tracking-[0.08em] text-ink">
               MK KOREA COSMETIC
             </span>
           </Link>

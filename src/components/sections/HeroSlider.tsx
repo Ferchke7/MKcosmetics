@@ -91,14 +91,14 @@ export const HeroSlider: React.FC = () => {
   return (
     <div className="bg-[#FCF9F5] pt-2.5 sm:pt-4 pb-3 sm:pb-5 px-3 sm:px-6 lg:px-8">
       <div
-        className="relative max-w-7xl mx-auto rounded-[22px] sm:rounded-[30px] overflow-hidden bg-[#F2E7DF] shadow-soft select-none touch-pan-y group"
+        className="relative max-w-7xl mx-auto rounded-[24px] sm:rounded-[30px] overflow-hidden bg-[#F2E7DF] border border-line/60 sm:border-0 sm:shadow-soft select-none touch-pan-y group"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="w-full min-h-[340px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden"
+          className="w-full min-h-[410px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden"
         >
-          {/* Full-Bleed Editorial Photo — no vertical seam, clean framing on mobile & desktop */}
+          {/* Full-Bleed Editorial Photo — clean top framing on mobile, right-aligned on desktop */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <picture>
               <source srcSet={active.imageWebp} type="image/webp" />
@@ -110,11 +110,11 @@ export const HeroSlider: React.FC = () => {
                 // @ts-ignore
                 fetchPriority="high"
                 decoding="async"
-                className="w-full h-full object-cover object-center sm:object-right transition-transform duration-1000"
+                className="w-full h-full object-cover object-top sm:object-right transition-transform duration-1000"
               />
             </picture>
             {/* Smooth continuous porcelain gradient veil */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#FCF9F5] via-[#FCF9F5]/80 to-[#FCF9F5]/10 sm:bg-gradient-to-r sm:from-[#FCF9F5] sm:via-[#FCF9F5]/75 sm:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#FCF9F5] via-[#FCF9F5]/85 via-45% to-transparent sm:bg-gradient-to-r sm:from-[#FCF9F5] sm:via-[#FCF9F5]/75 sm:to-transparent" />
           </div>
 
           {/* Left Content — Clean, Airy, No AI Slop */}

@@ -148,11 +148,11 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   return (
-    <div className="group flex flex-col justify-between bg-paper rounded-card border border-line p-2.5 sm:p-3 transition-all duration-300 hover:shadow-soft-lg hover:border-gold/30">
+    <div className="group flex flex-col justify-between bg-white rounded-[18px] sm:rounded-card border border-line/80 p-2 sm:p-3 transition-all duration-300 hover:shadow-soft-lg hover:border-gold/30">
       <div>
-        {/* Photo Stage: 4:5 vertical framing for K-Beauty bottles & sets + swipe/hover gallery */}
+        {/* Photo Stage: Clean warm sand surface, no inner border */}
         <div
-          className="relative aspect-[4/5] w-full overflow-hidden rounded-[10px] bg-white border border-line/40 mb-3 touch-pan-y select-none"
+          className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-[#F2E7DF]/55 mb-2.5 sm:mb-3 touch-pan-y select-none"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleTouchStart}
@@ -250,22 +250,22 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         </div>
 
         {/* Brand & Category */}
-        <div className="flex items-center justify-between text-xs sm:text-sm text-muted mb-1">
-          <span className="font-semibold uppercase tracking-wider text-gold truncate">
+        <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted mb-1">
+          <span className="font-bold uppercase tracking-wider text-gold truncate">
             {product.brand}
           </span>
         </div>
 
         {/* Title */}
         <Link to={`/product/${product.slug}`} className="block">
-          <h3 className="font-medium text-xs sm:text-sm md:text-base text-ink line-clamp-2 leading-snug group-hover:text-gold transition-colors">
+          <h3 className="font-medium text-[13px] sm:text-sm md:text-base text-ink line-clamp-2 leading-snug min-h-[2.25rem] sm:min-h-[2.5rem] group-hover:text-gold transition-colors">
             {displayTitle}
           </h3>
         </Link>
 
-        {/* Excerpt */}
+        {/* Excerpt (Desktop/Tablet only — keeps mobile 2-col cards crisp and aligned) */}
         {product.excerpt && (
-          <p className="text-xs text-muted line-clamp-2 mt-1 leading-relaxed">
+          <p className="hidden sm:line-clamp-2 text-xs text-muted mt-1 leading-relaxed">
             {product.excerpt}
           </p>
         )}
