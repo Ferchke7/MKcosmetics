@@ -12,7 +12,6 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CatalogBar } from '../components/layout/CatalogBar';
 import { CartDrawer } from '../components/cart/CartDrawer';
-import { MobileSocialDock } from '../components/layout/MobileSocialDock';
 
 // Critical Core Pages (Eagerly Loaded)
 import { HomePage } from '../pages/Home/HomePage';
@@ -97,9 +96,6 @@ const StorefrontLayout: React.FC = () => {
 
       {/* Footer */}
       <Footer />
-
-      {/* Global Social Dock (Mobile Sticky Bar + Desktop Floating Telegram) */}
-      <MobileSocialDock />
 
       {/* Global Shopping Cart Drawer */}
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />

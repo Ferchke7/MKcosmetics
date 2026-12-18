@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ShoppingBag, Heart, Menu, X, Phone, Send } from 'lucide-react';
 import { BRAND_CONFIG } from '../../core/constants/brand';
 import { InstagramIcon } from '../ui/InstagramIcon';
-import { SocialCircleLinks, TelegramSvg, InstagramSvg, WhatsAppSvg } from '../ui/SocialIcons';
+import { TelegramSvg, InstagramSvg, WhatsAppSvg } from '../ui/SocialIcons';
 
 interface HeaderProps {
   cartCount: number;
@@ -43,34 +43,34 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 lg:static bg-paper/95 backdrop-blur-md lg:bg-paper border-b border-line text-ink">
-      {/* 1. Top Bar: Always-visible Social Links on Mobile & Desktop */}
-      <div className="bg-ink-deep text-sand py-1.5 sm:py-2 px-3 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          {/* Mobile: Direct tappable social links to drive traffic */}
-          <div className="flex sm:hidden items-center justify-center gap-2 w-full">
+      {/* 1. Top Bar: Direct Social Handles (@mkcosmetkor, @muhabbat.kim.mk, WhatsApp) */}
+      <div className="bg-ink-deep text-sand py-1.5 sm:py-2 px-2.5 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+          {/* Mobile: Compact scrollable/centered row with real @handles */}
+          <div className="flex sm:hidden items-center justify-between gap-1.5 w-full overflow-x-auto no-scrollbar">
             <a
               href={BRAND_CONFIG.telegramChannelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[11px] font-semibold transition-colors"
+              className="shrink-0 inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[10px] font-medium transition-colors"
             >
               <TelegramSvg className="w-3.5 h-3.5 text-[#38B6F1] shrink-0" />
-              <span>Telegram</span>
+              <span>{BRAND_CONFIG.telegramChannel}</span>
             </a>
             <a
               href={BRAND_CONFIG.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[11px] font-semibold transition-colors"
+              className="shrink-0 inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[10px] font-medium transition-colors"
             >
               <InstagramSvg className="w-3.5 h-3.5 text-[#F472B6] shrink-0" />
-              <span>Instagram</span>
+              <span>{BRAND_CONFIG.instagramHandle}</span>
             </a>
             <a
               href={BRAND_CONFIG.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[11px] font-semibold transition-colors"
+              className="shrink-0 inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/10 active:bg-white/20 text-[#FCF9F5] text-[10px] font-medium transition-colors"
             >
               <WhatsAppSvg className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
               <span>WhatsApp</span>
@@ -81,8 +81,36 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="hidden sm:inline text-xs font-medium tracking-wide text-sand/90 truncate">
             Оригинальная корейская косметика · Доставка по всему миру
           </span>
-          <div className="hidden sm:block shrink-0">
-            <SocialCircleLinks size="sm" />
+          <div className="hidden sm:flex items-center gap-3 shrink-0 text-xs font-medium text-[#FCF9F5]/90">
+            <a
+              href={BRAND_CONFIG.telegramChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <TelegramSvg className="w-3.5 h-3.5 text-[#38B6F1]" />
+              <span>{BRAND_CONFIG.telegramChannel}</span>
+            </a>
+            <span className="text-white/20">·</span>
+            <a
+              href={BRAND_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <InstagramSvg className="w-3.5 h-3.5 text-[#F472B6]" />
+              <span>{BRAND_CONFIG.instagramHandle}</span>
+            </a>
+            <span className="text-white/20">·</span>
+            <a
+              href={BRAND_CONFIG.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <WhatsAppSvg className="w-3.5 h-3.5 text-[#4ADE80]" />
+              <span>{BRAND_CONFIG.phoneDisplay}</span>
+            </a>
           </div>
         </div>
       </div>

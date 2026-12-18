@@ -6,7 +6,7 @@ import { InstagramIcon } from '../ui/InstagramIcon';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-ink text-[#F2E7DF]/85 pt-12 pb-24 md:pb-12 border-t border-line/20">
+    <footer className="bg-ink text-[#F2E7DF]/85 pt-12 pb-12 border-t border-line/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main 4 Footer Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-paper/10 text-xs sm:text-sm">
