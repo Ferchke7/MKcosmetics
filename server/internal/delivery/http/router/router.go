@@ -40,6 +40,7 @@ func NewRouter(
 	telegramHandler *handler.TelegramHandler,
 	catalogHandler *handler.CatalogHandler,
 	seoHandler *handler.SEOHandler,
+	erpHandler *handler.ERPHandler,
 	catalogRepo repository.CatalogRepository,
 	authMiddleware *appMiddleware.AuthMiddleware,
 ) http.Handler {
@@ -64,7 +65,7 @@ func NewRouter(
 			"http://127.0.0.1:5173",
 		},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "X-Country-Code", "CF-IPCountry"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "X-Country-Code", "CF-IPCountry", "X-ERP-Key"},
 		ExposedHeaders:   []string{"Link", "Content-Disposition"},
 		AllowCredentials: false,
 		MaxAge:           300,
@@ -75,7 +76,7 @@ func NewRouter(
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 			w.Header().Set("Content-Security-Policy", "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src * data: blob:; media-src * data: blob:; connect-src *;")
-			w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+			w.Header().Set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(), payment=()")
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 			w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -158,6 +159,15 @@ func NewRouter(
 
 		// Public Product Variants query
 		api.Get("/variants", variantHandler.GetAll)
+
+		// Isolated MK ERP Pro Cloud Sync (Protected by X-ERP-Key or Admin JWT; zero impact on storefront tables)
+		if erpHandler != nil {
+			api.Route("/erp", func(erp chi.Router) {
+				erp.Get("/workspace", erpHandler.GetWorkspace)
+				erp.With(appMiddleware.MaxBodyBytes(16 << 20)).Put("/workspace", erpHandler.SaveWorkspace)
+				erp.With(loginLimiter.Middleware, appMiddleware.MaxBodyBytes(64 << 10)).Post("/update-key", erpHandler.UpdateAccessKey)
+			})
+		}
 
 		// Authentication Routes (strict brute-force protection: 5 req/min per IP)
 		api.Route("/auth", func(a chi.Router) {

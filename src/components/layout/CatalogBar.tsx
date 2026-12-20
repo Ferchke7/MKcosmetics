@@ -13,6 +13,7 @@ import {
 import { CatalogCategory, CatalogBrand, CatalogProduct } from '../../core/types/catalog';
 import { catalogApi } from '../../api/catalogApi';
 import { formatKrw } from '../ui/Price';
+import { groupCategoriesIntoDepartments } from '../../core/constants/beautyTaxonomy';
 
 interface CatalogBarProps {
   categories: CatalogCategory[];
@@ -175,7 +176,7 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
     if (!slug || slug === 'all') {
       navigate('/catalog');
     } else {
-      navigate(`/catalog?categorySlug=${slug}`);
+      navigate(`/catalog/${slug}`);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -202,6 +203,10 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
 
   const popularBrands = brands.slice(0, 8);
   const popularCategories = categories.slice(0, 6);
+  const groupedDepartments = React.useMemo(
+    () => groupCategoriesIntoDepartments(categories),
+    [categories]
+  );
 
   return (
     <>
@@ -248,38 +253,39 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
                 </button>
 
                 {activeMenu === 'categories' && (
-                  <div className="absolute top-full left-0 mt-2 w-[calc(100vw-1.5rem)] sm:w-[480px] max-w-lg bg-white rounded-2xl shadow-2xl border border-[#E0DBD1] p-3.5 sm:p-5 z-50 max-h-[75vh] overflow-y-auto animate-in fade-in duration-150">
-                    <div className="flex items-center justify-between pb-2 mb-3 border-b border-[#E8E4DC] text-xs font-bold uppercase tracking-wider text-muted">
-                      <span>Все категории ({categories.length})</span>
+                  <div className="absolute top-full left-0 mt-2 w-[calc(100vw-1.5rem)] sm:w-[680px] lg:w-[960px] bg-white rounded-3xl shadow-2xl border border-[#E0DBD1] p-4 sm:p-6 z-50 max-h-[78vh] overflow-y-auto animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#E8E4DC] text-xs font-bold uppercase tracking-wider text-muted">
+                      <span>Каталог по направлениям ({categories.length} разделов)</span>
                       <button
                         type="button"
                         onClick={() => handleSelectCategory('all')}
-                        className="text-gold hover:underline capitalize font-semibold cursor-pointer"
+                        className="text-gold hover:underline font-bold cursor-pointer"
                       >
-                        Показать все
+                        Смотреть все товары →
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {categories.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => handleSelectCategory(c.slug)}
-                          className="flex items-center gap-2.5 p-2 rounded-xl text-left bg-[#FAF8F5] hover:bg-[#F2EDE4] active:bg-[#ECE6DA] border border-[#EAE5DC] transition-colors group cursor-pointer"
-                        >
-                          {c.photo ? (
-                            <img src={c.photo} alt={c.title} className="w-8 h-8 rounded-lg object-cover bg-white shrink-0 border border-[#EAE5DC]" />
-                          ) : (
-                            <div className="w-8 h-8 rounded-lg bg-white border border-[#EAE5DC] flex items-center justify-center text-muted shrink-0 text-xs font-serif">
-                              MK
-                            </div>
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs sm:text-sm font-medium text-ink group-hover:text-gold transition-colors truncate">
-                              {c.title}
-                            </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+                      {groupedDepartments.map((dept) => (
+                        <div key={dept.id} className="space-y-2">
+                          <div className="font-serif text-base font-bold text-ink pb-1.5 border-b border-line/70 flex items-center justify-between">
+                            <span>{dept.title}</span>
+                            <span className="font-sans text-[10px] font-mono text-muted">{dept.totalCount}</span>
                           </div>
-                        </button>
+                          <ul className="space-y-1">
+                            {dept.categories.map((c) => (
+                              <li key={c.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectCategory(c.slug)}
+                                  className="w-full flex items-center justify-between py-1 px-2 rounded-lg text-left text-xs sm:text-[13px] text-ink/85 hover:bg-[#FAF7F2] hover:text-gold transition-colors cursor-pointer"
+                                >
+                                  <span className="truncate pr-1.5">{c.title}</span>
+                                  <span className="text-[10px] font-mono text-muted shrink-0">{c.count}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
                     </div>
                   </div>

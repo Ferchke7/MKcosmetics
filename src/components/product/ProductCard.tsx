@@ -186,7 +186,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 setImgLoaded(true);
                 const target = e.target as HTMLImageElement;
                 if (!target.src.endsWith('/logo.png')) {
-                  target.srcSet = '';
+                  target.removeAttribute('srcset');
                   target.src = '/logo.png';
                 }
               }}
@@ -314,10 +314,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             <button
               type="button"
               onClick={() => onAddToCart(product)}
-              className={`shrink-0 h-8 sm:h-8.5 px-2.5 sm:px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer ${
+              className={`shrink-0 h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer ${
                 inCartCount > 0
                   ? 'bg-gold text-white shadow-xs'
-                  : 'border border-gold text-gold hover:bg-gold hover:text-white bg-paper'
+                  : 'bg-[#161210] hover:bg-gold text-[#FAF7F2]'
               }`}
               title="Добавить в корзину"
             >

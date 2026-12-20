@@ -88,9 +88,13 @@ export interface CatalogFilterParams {
   inStock?: boolean;
   discount?: boolean;
   q?: string;
+  search?: string;
+  inStockOnly?: boolean;
+  isHit?: boolean;
   sort?: string;
   page?: number;
   pageSize?: number;
+  limit?: number;
 }
 
 export interface CartItem {

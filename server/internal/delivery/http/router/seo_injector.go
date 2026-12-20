@@ -229,7 +229,7 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	}
 
 	// 7. Non-indexable utility & transactional pages
-	if strings.HasPrefix(path, "/wishlist") || strings.HasPrefix(path, "/checkout") || strings.HasPrefix(path, "/cart") || strings.HasPrefix(path, "/admin") {
+	if strings.HasPrefix(path, "/wishlist") || strings.HasPrefix(path, "/checkout") || strings.HasPrefix(path, "/cart") || strings.HasPrefix(path, "/admin") || strings.HasPrefix(path, "/erp") {
 		rendered := inj.injectNoindexSEO(rawHTML, path)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(rendered)

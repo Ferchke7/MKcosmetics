@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Store,
   LogOut,
@@ -7,6 +8,8 @@ import {
   X,
   RefreshCw,
   Globe2,
+  FileSpreadsheet,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import { CatalogSyncView } from './CatalogSyncView';
@@ -104,8 +107,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToShop }) 
       </header>
 
       {/* Navigation Sub-header / Tabs */}
-      <div className="bg-[#12100E] border-b border-amber-500/10 px-4 sm:px-8 py-2.5 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="bg-[#12100E] border-b border-amber-500/10 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('sync')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
@@ -130,6 +133,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToShop }) 
             Посетители & География
           </button>
         </div>
+
+        <Link
+          to="/erp"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all shadow-sm"
+          title="Открыть торгово-складскую систему MK ERP Pro (Склад Кванджу, ТСД-сканер на телефон, Опт, ЗП и глубокий Excel)"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+          <span>MK ERP Pro (Склад · ТСД · ЗП · Excel)</span>
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/40 text-amber-300 border border-amber-500/20">
+            LIVE
+          </span>
+        </Link>
       </div>
 
       {/* Main Content Pane */}

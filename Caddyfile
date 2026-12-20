@@ -20,8 +20,8 @@ mkkoreacosmetic.com {
             # Never block RFC 8615 /.well-known/ (ACME / security.txt / traffic-advice)
             SecRule REQUEST_URI "@beginsWith /.well-known/" "id:10002,phase:1,pass,nolog,ctl:ruleEngine=Off"
 
-            # Skip binary body inspection on Excel/image upload endpoints (headers & URI still inspected)
-            SecRule REQUEST_URI "@rx ^/api/(admin/upload|admin/catalog/import-excel|admin/orders/[0-9]+/receipt)$" "id:10003,phase:1,pass,nolog,ctl:requestBodyAccess=Off"
+            # Skip binary/large JSON body inspection on Excel/image/ERP workspace sync endpoints (headers & URI still inspected)
+            SecRule REQUEST_URI "@rx ^/api/(admin/upload|admin/catalog/import-excel|admin/orders/[0-9]+/receipt|erp/workspace)$" "id:10003,phase:1,pass,nolog,ctl:requestBodyAccess=Off"
 
             Include @owasp_crs/*.conf
 
@@ -48,7 +48,7 @@ mkkoreacosmetic.com {
         -Server
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         Content-Security-Policy "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src * data: blob:; media-src * data: blob:; connect-src *;"
-        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "SAMEORIGIN"
         Referrer-Policy "strict-origin-when-cross-origin"

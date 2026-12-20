@@ -252,6 +252,15 @@ func (db *DB) migrate() error {
 		error_message TEXT NOT NULL DEFAULT '',
 		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 	);
+
+	CREATE TABLE IF NOT EXISTS erp_workspaces (
+		workspace_id TEXT PRIMARY KEY,
+		version INTEGER NOT NULL DEFAULT 1,
+		access_key TEXT NOT NULL DEFAULT 'mk2026',
+		state_json TEXT NOT NULL DEFAULT '',
+		updated_by TEXT NOT NULL DEFAULT '',
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
 	`
 
 	if _, err := db.Exec(tables); err != nil {

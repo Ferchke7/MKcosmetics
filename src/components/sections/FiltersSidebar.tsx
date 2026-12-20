@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Filter, X, Search, Check, Flame, Package } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Filter, X, Search, Check, Flame, Package, ChevronDown, ChevronRight } from 'lucide-react';
 import { CatalogCategory, CatalogBrand, CatalogFilterParams } from '../../core/types/catalog';
+import { groupCategoriesIntoDepartments, BeautyDepartment } from '../../core/constants/beautyTaxonomy';
 
 export interface FiltersSidebarProps {
   categories?: CatalogCategory[];
@@ -142,6 +143,25 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
     b.name.toLowerCase().includes(brandSearch.toLowerCase())
   );
 
+  const departments = useMemo(() => groupCategoriesIntoDepartments(categories), [categories]);
+
+  const [expandedDepts, setExpandedDepts] = useState<Record<string, boolean>>({
+    skincare: true,
+    sets: true,
+  });
+
+  useEffect(() => {
+    if (!activeCategorySlug) return;
+    const owner = departments.find((d) => d.categories.some((c) => c.slug === activeCategorySlug));
+    if (owner) {
+      setExpandedDepts((prev) => ({ ...prev, [owner.id]: true }));
+    }
+  }, [activeCategorySlug, departments]);
+
+  const toggleDept = (id: BeautyDepartment['id']) => {
+    setExpandedDepts((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   return (
     <aside className="w-full bg-paper rounded-3xl border border-line p-5 shadow-sm space-y-6">
       {/* Header & Reset */}
@@ -191,45 +211,79 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
         </label>
       </div>
 
-      {/* 2. Categories */}
-      <div className="space-y-3 pb-5 border-b border-line">
+      {/* 2. Collapsible 2-Level Category Tree (No Duplication!) */}
+      <div className="space-y-2.5 pb-5 border-b border-line">
         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted">
-          <span>Категории</span>
-          <span className="text-[10px] font-mono text-ink/40">{categories.length}</span>
+          <span>Категории каталога</span>
+          <span className="text-[10px] font-mono text-ink/40">{categories.length} разд.</span>
         </div>
 
-        <div className="space-y-1 max-h-64 overflow-y-auto pr-1 text-xs">
+        <div className="space-y-1.5 text-xs">
           <button
             type="button"
             onClick={() => handleCategoryClick(undefined)}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all cursor-pointer ${
               !activeCategorySlug || activeCategorySlug === 'all'
-                ? 'bg-[#191A15] text-[#FAF7F2] font-semibold shadow-sm'
+                ? 'bg-[#161210] text-[#FAF7F2] font-semibold shadow-sm'
                 : 'text-ink hover:bg-cream'
             }`}
           >
             <span>Все товары</span>
           </button>
 
-          {categories.map((c) => {
-            const isSelected = activeCategorySlug === c.slug;
-            const categoryTitle = c.title || (c as any).name || 'Категория';
+          {departments.map((dept) => {
+            const isOpen = Boolean(expandedDepts[dept.id]);
+            const hasActiveChild = dept.categories.some((c) => c.slug === activeCategorySlug);
             return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => handleCategoryClick(c.slug)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
-                  isSelected
-                    ? 'bg-[#191A15] text-[#FAF7F2] font-semibold shadow-sm'
-                    : 'text-ink hover:bg-cream'
-                }`}
-              >
-                <span className="truncate pr-2">{categoryTitle}</span>
-                <span className={`text-[10px] font-mono ${isSelected ? 'text-[#FAF7F2]/70' : 'text-muted'}`}>
-                  {c.count}
-                </span>
-              </button>
+              <div key={dept.id} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => toggleDept(dept.id)}
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left font-semibold transition-colors cursor-pointer ${
+                    hasActiveChild ? 'bg-[#F3ECE4] text-ink' : 'text-ink hover:bg-cream'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 truncate pr-2">
+                    {isOpen ? (
+                      <ChevronDown className="w-3.5 h-3.5 text-gold shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5 text-muted shrink-0" />
+                    )}
+                    <span className="truncate">{dept.title}</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-muted shrink-0">{dept.totalCount}</span>
+                </button>
+
+                {isOpen && (
+                  <div className="pl-4 space-y-0.5 border-l border-line/80 ml-3">
+                    {dept.categories.map((c) => {
+                      const isSelected = activeCategorySlug === c.slug;
+                      const categoryTitle = c.title || (c as any).name || 'Категория';
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => handleCategoryClick(c.slug)}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#161210] text-[#FAF7F2] font-semibold shadow-2xs'
+                              : 'text-ink/80 hover:bg-cream hover:text-ink'
+                          }`}
+                        >
+                          <span className="truncate pr-2">{categoryTitle}</span>
+                          <span
+                            className={`text-[10px] font-mono shrink-0 ${
+                              isSelected ? 'text-[#E6C39C]' : 'text-muted'
+                            }`}
+                          >
+                            {c.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>

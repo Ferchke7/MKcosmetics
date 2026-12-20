@@ -6,6 +6,7 @@ import { ProductCard } from '../../components/product/ProductCard';
 import { FiltersSidebar } from '../../components/sections/FiltersSidebar';
 import { SEOHead } from '../../components/common/SEOHead';
 import { CatalogProduct, CatalogFilterParams } from '../../core/types/catalog';
+import { groupCategoriesIntoDepartments } from '../../core/constants/beautyTaxonomy';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 import {
@@ -168,6 +169,11 @@ export const CatalogPage: React.FC = () => {
 
   // Determine page title
   const currentCategoryObj = categories.find((c) => c.slug === categoryParam);
+  const departments = useMemo(() => groupCategoriesIntoDepartments(categories), [categories]);
+  const activeDept = useMemo(
+    () => departments.find((d) => d.categories.some((c) => c.slug === categoryParam)) || null,
+    [departments, categoryParam]
+  );
   const currentCategoryTitle = currentCategoryObj?.title || (currentCategoryObj as any)?.name || categoryParam;
   const pageTitle = currentCategoryObj
     ? currentCategoryTitle
@@ -251,6 +257,77 @@ export const CatalogPage: React.FC = () => {
               Найдено: <span className="font-bold text-ink">{totalItems}</span> позиций
             </p>
           </div>
+
+          {/* 5 Beauty Department Cards (Subcategories stay solely in Left Sidebar on Desktop; compact chips on Mobile only!) */}
+          {departments.length > 0 && (
+            <div className="mt-5 space-y-2.5">
+              <div className="flex lg:grid lg:grid-cols-5 gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                {departments.map((dept) => {
+                  const isActiveDept = activeDept?.id === dept.id;
+                  const firstSlug = dept.categories[0]?.slug;
+                  return (
+                    <button
+                      key={dept.id}
+                      type="button"
+                      onClick={() => {
+                        if (isActiveDept) {
+                          navigate('/catalog');
+                        } else if (firstSlug) {
+                          navigate(`/catalog/${firstSlug}`);
+                        }
+                      }}
+                      className={`shrink-0 w-[205px] lg:w-auto flex items-center gap-3 p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                        isActiveDept
+                          ? 'bg-[#161210] text-[#FAF7F2] border-[#161210] shadow-sm'
+                          : 'bg-white hover:bg-[#FAF7F2] text-ink border-line'
+                      }`}
+                    >
+                      {dept.coverPhoto && (
+                        <img
+                          src={dept.coverPhoto}
+                          alt={dept.title}
+                          className="w-10 h-10 rounded-xl object-cover bg-[#F3ECE4] shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-bold truncate">{dept.title}</div>
+                        <div
+                          className={`text-[11px] truncate ${
+                            isActiveDept ? 'text-[#E6C39C]' : 'text-muted'
+                          }`}
+                        >
+                          {dept.categories.length} разд. · {dept.totalCount}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Mobile-only subcategory chips (hidden on lg+ where Left Sidebar Tree is visible!) */}
+              {activeDept && (
+                <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                  {activeDept.categories.map((sub) => {
+                    const isSubActive = sub.slug === categoryParam;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => navigate(`/catalog/${sub.slug}`)}
+                        className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                          isSubActive
+                            ? 'bg-gold text-white'
+                            : 'bg-white border border-line text-ink/85'
+                        }`}
+                      >
+                        {sub.title} · {sub.count}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

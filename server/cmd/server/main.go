@@ -52,6 +52,7 @@ func main() {
 	customerRepo := sqlite.NewSQLiteCustomerRepository(db)
 	articleRepo := sqlite.NewSQLiteArticleRepository(db)
 	catalogRepo := sqlite.NewCatalogRepository(db)
+	erpRepo := sqlite.NewERPRepository(db)
 
 	// 4. Infrastructure (Scraper, Excelize Exporter, b-catalog Client & Telegram Bot Service)
 	tgScraper := scraper.NewTelegramScraper(channelUsername)
@@ -96,6 +97,7 @@ func main() {
 	articleHandler := handler.NewArticleHandler(articleUC)
 	telegramHandler := handler.NewTelegramHandler(tgBotService, orderUC)
 	seoHandler := handler.NewSEOHandler(catalogRepo)
+	erpHandler := handler.NewERPHandler(erpRepo, authUC)
 	authMiddleware := middleware.NewAuthMiddleware(authUC)
 
 	// 7. Chi HTTP Router & Static SPA Server
@@ -119,6 +121,7 @@ func main() {
 		telegramHandler,
 		catalogHandler,
 		seoHandler,
+		erpHandler,
 		catalogRepo,
 		authMiddleware,
 	)
