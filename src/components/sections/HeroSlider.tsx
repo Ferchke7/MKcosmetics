@@ -10,65 +10,80 @@ interface Slide {
   subtitle: string;
   buttonText: string;
   link: string;
-  bgGradient: string;
   imageWebp: string;
   imageJpg: string;
-  badge: string;
+  mobileObjectPos: string;
 }
 
 const slides: Slide[] = [
   {
     id: 1,
-    eyebrow: 'Ритуал корейской красоты',
+    eyebrow: 'Склад в Южной Корее',
     title: 'Люксовый уход напрямую из Кореи',
-    subtitle: 'Оригинальная косметика от ведущих производителей Кореи: Sulwhasoo, The History of Whoo, Amore Pacific',
+    subtitle: 'Оригинальная косметика Sulwhasoo, The History of Whoo, O HUI и HERA без посредников',
     buttonText: 'В каталог',
     link: '/catalog',
-    bgGradient: 'from-[#FAF8F5] via-[#F4ECE1] to-[#EBE2D3]',
-    imageWebp: '/images/hero/hero-slide-1.webp',
-    imageJpg: '/images/hero/hero-slide-1.jpg',
-    badge: 'Премиум уход • Корея',
+    imageWebp: '/images/hero/hero-slide-1.webp?v=2',
+    imageJpg: '/images/hero/hero-slide-1.jpg?v=2',
+    mobileObjectPos: 'object-[70%_18%]',
   },
   {
     id: 2,
-    eyebrow: 'Прямые поставки из Кореи',
+    eyebrow: 'Прямые поставки из Кванджу',
     title: 'Опт и розница без посредников',
-    subtitle: 'Собственный склад в Южной Корее. Быстрая авиа-доставка и надежное карго по всему миру',
+    subtitle: 'Курьер по Корее 1–2 дня, самовывоз в Кванджу и надёжное авиакарго по всему миру',
     buttonText: 'Смотреть бренды',
     link: '/catalog',
-    bgGradient: 'from-[#F7F4EF] via-[#EFE9DF] to-[#E3DACB]',
-    imageWebp: '/images/hero/hero-slide-2.webp',
-    imageJpg: '/images/hero/hero-slide-2.jpg',
-    badge: '100% Оригинал • Прямой рейс',
+    imageWebp: '/images/hero/hero-slide-2.webp?v=2',
+    imageJpg: '/images/hero/hero-slide-2.jpg?v=2',
+    mobileObjectPos: 'object-[68%_15%]',
   },
   {
     id: 3,
     eyebrow: 'Специальные наборы',
     title: 'Комплексные программы ухода',
-    subtitle: 'Готовые наборы для глубокого восстановления, лифтинга и увлажнения с выгодой до 40%',
+    subtitle: 'Готовые подарочные сеты для восстановления, лифтинга и сияния кожи',
     buttonText: 'Смотреть наборы',
     link: '/catalog?categorySlug=nabory-588136',
-    bgGradient: 'from-[#FAF5F0] via-[#F0E4D8] to-[#E8D6C6]',
-    imageWebp: '/images/hero/hero-slide-3.webp',
-    imageJpg: '/images/hero/hero-slide-3.jpg',
-    badge: 'Выгода до 40% • Готовые сеты',
+    imageWebp: '/images/hero/hero-slide-3.webp?v=2',
+    imageJpg: '/images/hero/hero-slide-3.jpg?v=2',
+    mobileObjectPos: 'object-[72%_18%]',
+  },
+  {
+    id: 4,
+    eyebrow: 'Макияж и уход',
+    title: 'Естественное сияние каждый день',
+    subtitle: 'Кушоны, тинты, сыворотки и SPF прямо с официальных корейских складов',
+    buttonText: 'Открыть макияж',
+    link: '/catalog?q=кушон',
+    imageWebp: '/images/hero/hero-slide-4.webp?v=2',
+    imageJpg: '/images/hero/hero-slide-4.jpg?v=2',
+    mobileObjectPos: 'object-[70%_16%]',
   },
 ];
 
+// Pick initial hero girl automatically based on current 4-hour block so returning visitors see fresh faces
+function getInitialSlideIndex(): number {
+  const fourHoursMs = 4 * 60 * 60 * 1000;
+  return Math.floor(Date.now() / fourHoursMs) % slides.length;
+}
+
 export const HeroSlider: React.FC = () => {
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState<number>(getInitialSlideIndex);
+  const [isPaused, setIsPaused] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const goNext = () => setCurrent((prev) => (prev + 1) % slides.length);
   const goPrev = () => setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
 
-  // Auto-advance resets whenever user swipes or clicks manually
+  // Smooth automatic photo rotation every 5.5s (pauses on hover)
   useEffect(() => {
+    if (isPaused) return;
     const timer = setTimeout(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    }, 5500);
     return () => clearTimeout(timer);
-  }, [current]);
+  }, [current, isPaused]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) return;
@@ -94,31 +109,45 @@ export const HeroSlider: React.FC = () => {
         className="relative max-w-7xl mx-auto rounded-[24px] sm:rounded-[30px] overflow-hidden bg-[#F2E7DF] border border-line/60 sm:border-0 sm:shadow-soft select-none touch-pan-y group"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
       >
-        <div
-          className="w-full min-h-[360px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden"
-        >
-          {/* Full-Bleed Editorial Photo — clean top framing on mobile, right-aligned on desktop */}
+        <div className="w-full min-h-[370px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden">
+          {/* Stacked Crossfade Editorial Portraits */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <picture>
-              <source srcSet={active.imageWebp} type="image/webp" />
-              <img
-                key={active.imageWebp}
-                src={active.imageWebp}
-                alt={active.title}
-                loading="eager"
-                // @ts-ignore
-                fetchPriority="high"
-                decoding="async"
-                className="w-full h-full object-cover object-top sm:object-right transition-transform duration-1000"
-              />
-            </picture>
+            {slides.map((slide, idx) => {
+              const isActive = idx === current;
+              return (
+                <picture
+                  key={slide.id}
+                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <source srcSet={slide.imageWebp} type="image/webp" />
+                  <img
+                    src={slide.imageJpg}
+                    alt={slide.title}
+                    loading={idx === current ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className={`w-full h-full object-cover ${slide.mobileObjectPos} sm:object-right transition-transform duration-1000 ${
+                      isActive ? 'scale-100' : 'scale-105'
+                    }`}
+                  />
+                </picture>
+              );
+            })}
             {/* Smooth continuous porcelain gradient veil */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#FCF9F5] via-[#FCF9F5]/85 via-45% to-transparent sm:bg-gradient-to-r sm:from-[#FCF9F5] sm:via-[#FCF9F5]/75 sm:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#FCF9F5] via-[#FCF9F5]/80 via-42% to-transparent sm:bg-gradient-to-r sm:from-[#FCF9F5] sm:via-[#FCF9F5]/70 sm:via-45% sm:to-transparent" />
           </div>
 
-          {/* Left Content — Clean, Airy, No AI Slop */}
+          {/* Left Content */}
           <div className="max-w-lg sm:max-w-xl z-10 space-y-3 sm:space-y-4 relative pb-4 sm:pb-0">
+            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-line/80 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <span className="w-1.5 h-1.5 rounded-full bg-gold" />
+              <span>{active.eyebrow}</span>
+            </div>
+
             <h1 className="font-serif text-[32px] sm:text-5xl lg:text-6xl text-ink font-semibold leading-[1.08] tracking-tight">
               {active.title}
             </h1>
@@ -143,7 +172,7 @@ export const HeroSlider: React.FC = () => {
                 className="inline-flex items-center gap-1.5 h-10 sm:h-12 px-4 sm:px-6 rounded-full bg-white/90 hover:bg-white border border-line text-ink text-xs sm:text-sm font-bold transition-all shadow-sm"
               >
                 <TelegramSvg className="w-4 h-4 text-[#2AABEE] shrink-0" />
-                <span>Telegram</span>
+                <span>@mkcosmetkor</span>
               </a>
             </div>
           </div>
@@ -168,17 +197,23 @@ export const HeroSlider: React.FC = () => {
 
           {/* Slide Indicators */}
           <div className="absolute left-5 sm:left-12 lg:left-16 bottom-4 sm:bottom-6 z-10 flex items-center gap-2">
+            <span className="hidden sm:inline font-mono text-[11px] font-bold text-ink/70 mr-1">
+              0{current + 1}
+            </span>
             {slides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setCurrent(idx)}
-                aria-label={`Slide ${idx + 1}`}
+                aria-label={`Слайд ${idx + 1}`}
                 className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                   current === idx ? 'w-8 bg-gold' : 'w-2 bg-ink/20 hover:bg-ink/40'
                 }`}
               />
             ))}
+            <span className="hidden sm:inline font-mono text-[11px] text-ink/40 ml-1">
+              0{slides.length}
+            </span>
           </div>
         </div>
       </div>

@@ -10,7 +10,6 @@ import { useAuth } from '../core/auth/AuthContext';
 // Layout components
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
-import { CatalogBar } from '../components/layout/CatalogBar';
 import { CartDrawer } from '../components/cart/CartDrawer';
 
 // Critical Core Pages (Eagerly Loaded)
@@ -75,19 +74,13 @@ const StorefrontLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9F5] text-ink font-sans selection:bg-gold/20 selection:text-ink">
-      {/* Luxury Korean Header */}
+      {/* Luxury Korean Header with integrated Figma-matched Search, Categories Mega-Menu & Brands */}
       <Header
         cartCount={cartCount}
         wishlistCount={wishlistCount}
         onOpenCart={() => setIsCartOpen(true)}
-      />
-
-      {/* Sticky Catalog Bar with search, dropdowns, and Cart */}
-      <CatalogBar
         categories={categories}
         brands={brands}
-        cartCount={cartCount}
-        onOpenCart={() => setIsCartOpen(true)}
       />
 
       {/* Dynamic Page Content */}
