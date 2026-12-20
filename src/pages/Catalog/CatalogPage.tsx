@@ -258,10 +258,47 @@ export const CatalogPage: React.FC = () => {
             </p>
           </div>
 
-          {/* 5 Beauty Department Cards (Subcategories stay solely in Left Sidebar on Desktop; compact chips on Mobile only!) */}
+          {/* Mobile: Clean compact horizontal pills | Desktop (lg+): 5 Department Cards */}
           {departments.length > 0 && (
-            <div className="mt-5 space-y-2.5">
-              <div className="flex lg:grid lg:grid-cols-5 gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <div className="mt-4 sm:mt-5 space-y-2">
+              {/* Mobile Compact Pills (< lg) */}
+              <div className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <button
+                  type="button"
+                  onClick={() => navigate('/catalog')}
+                  className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    !categoryParam
+                      ? 'bg-[#161210] text-[#FAF7F2]'
+                      : 'bg-white border border-line text-ink'
+                  }`}
+                >
+                  Все
+                </button>
+                {departments.map((dept) => {
+                  const isActiveDept = activeDept?.id === dept.id;
+                  const firstSlug = dept.categories[0]?.slug;
+                  return (
+                    <button
+                      key={dept.id}
+                      type="button"
+                      onClick={() => {
+                        if (isActiveDept) navigate('/catalog');
+                        else if (firstSlug) navigate(`/catalog/${firstSlug}`);
+                      }}
+                      className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        isActiveDept
+                          ? 'bg-[#161210] text-[#FAF7F2]'
+                          : 'bg-white border border-line text-ink'
+                      }`}
+                    >
+                      {dept.title}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Desktop 5 Department Cards (lg+) */}
+              <div className="hidden lg:grid lg:grid-cols-5 gap-2.5">
                 {departments.map((dept) => {
                   const isActiveDept = activeDept?.id === dept.id;
                   const firstSlug = dept.categories[0]?.slug;
@@ -276,7 +313,7 @@ export const CatalogPage: React.FC = () => {
                           navigate(`/catalog/${firstSlug}`);
                         }
                       }}
-                      className={`shrink-0 w-[205px] lg:w-auto flex items-center gap-3 p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                      className={`flex items-center gap-3 p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
                         isActiveDept
                           ? 'bg-[#161210] text-[#FAF7F2] border-[#161210] shadow-sm'
                           : 'bg-white hover:bg-[#FAF7F2] text-ink border-line'
@@ -290,7 +327,7 @@ export const CatalogPage: React.FC = () => {
                         />
                       )}
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-bold truncate">{dept.title}</div>
+                        <div className="text-sm font-bold truncate">{dept.title}</div>
                         <div
                           className={`text-[11px] truncate ${
                             isActiveDept ? 'text-[#E6C39C]' : 'text-muted'
@@ -304,7 +341,7 @@ export const CatalogPage: React.FC = () => {
                 })}
               </div>
 
-              {/* Mobile-only subcategory chips (hidden on lg+ where Left Sidebar Tree is visible!) */}
+              {/* Mobile-only subcategory chips when a department is selected */}
               {activeDept && (
                 <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
                   {activeDept.categories.map((sub) => {
