@@ -14,8 +14,8 @@ mkkoreacosmetic.com {
             Include @coraza.conf-recommended
             Include @crs-setup.conf.example
 
-            # Allow REST API methods used by Admin CRM/ERP (PUT/DELETE/PATCH) & set Paranoia Level 1
-            SecAction "id:10001,phase:1,pass,nolog,t:none,setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT DELETE PATCH',setvar:'tx.blocking_paranoia_level=1'"
+            # Allow REST API methods used by Admin CRM/ERP (PUT/DELETE/PATCH) in both CRS <=4.30 and CRS >=4.31 pipe-delimited format
+            SecAction "id:900200,phase:1,pass,nolog,t:none,setvar:'tx.allowed_methods=|GET| |HEAD| |POST| |OPTIONS| |PUT| |DELETE| |PATCH| GET HEAD POST OPTIONS PUT DELETE PATCH',setvar:tx.blocking_paranoia_level=1"
 
             # Never block RFC 8615 /.well-known/ (ACME / security.txt / traffic-advice)
             SecRule REQUEST_URI "@beginsWith /.well-known/" "id:10002,phase:1,pass,nolog,ctl:ruleEngine=Off"

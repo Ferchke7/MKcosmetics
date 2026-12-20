@@ -49,7 +49,7 @@ jobs:
         run: |
           go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
           GOTOOLCHAIN=auto CGO_ENABLED=0 GOOS=linux GOARCH=amd64 xcaddy build \
-            --with github.com/corazawaf/coraza-caddy/v2 \
+            --with github.com/corazawaf/coraza-caddy/v2@v2.7.1 \
             --output bin/caddy
 
       - name: Upload build artifacts
@@ -139,8 +139,8 @@ jobs:
             SUCCESS=0
 
             for i in $(seq 1 $MAX_RETRIES); do
-              if docker exec mkcosmetics wget -qO- -T 3 http://127.0.0.1:3001/api/health > /dev/null 2>&1 || curl -s -f -m 3 http://127.0.0.1/api/health > /dev/null 2>&1 || curl -s -f -k -m 3 https://127.0.0.1/api/health > /dev/null 2>&1; then
-                echo "✅ Service is healthy on attempt $i!"
+              if docker exec mkcosmetics wget -qO- -T 3 http://127.0.0.1:3001/api/health > /dev/null 2>&1 && curl -s -f -k -m 3 -H "Host: mkkoreacosmetic.com" https://127.0.0.1/api/health > /dev/null 2>&1; then
+                echo "✅ Both Go backend & Caddy WAF HTTPS edge are healthy on attempt $i!"
                 SUCCESS=1
                 break
               fi
