@@ -139,7 +139,7 @@ jobs:
             SUCCESS=0
 
             for i in $(seq 1 $MAX_RETRIES); do
-              if docker exec mkcosmetics wget -qO- -T 3 http://127.0.0.1:3001/api/health > /dev/null 2>&1 && curl -s -f -k -m 3 -H "Host: mkkoreacosmetic.com" https://127.0.0.1/api/health > /dev/null 2>&1; then
+              if docker exec mkcosmetics wget -qO- -T 3 http://127.0.0.1:3001/api/health > /dev/null 2>&1 && curl -sS -f -m 3 --resolve mkkoreacosmetic.com:443:127.0.0.1 https://mkkoreacosmetic.com/api/health > /dev/null 2>&1; then
                 echo "✅ Both Go backend & Caddy WAF HTTPS edge are healthy on attempt $i!"
                 SUCCESS=1
                 break
@@ -150,6 +150,8 @@ jobs:
 
             if [ $SUCCESS -ne 1 ]; then
               echo "❌ Health check failed after $((MAX_RETRIES * RETRY_INTERVAL))s!"
+              echo "=== Direct edge probe diagnostics ==="
+              curl -sS -i -m 5 --resolve mkkoreacosmetic.com:443:127.0.0.1 https://mkkoreacosmetic.com/api/health || true
               echo "=== Recent container logs for mkcosmetics ==="
               docker compose logs --tail=100 mkcosmetics
               exit 1
