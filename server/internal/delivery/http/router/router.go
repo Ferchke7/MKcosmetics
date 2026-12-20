@@ -164,6 +164,8 @@ func NewRouter(
 		if erpHandler != nil {
 			api.Route("/erp", func(erp chi.Router) {
 				erp.Get("/workspace", erpHandler.GetWorkspace)
+				erp.Get("/barcode/{code}", erpHandler.LookupBarcode)
+				erp.Get("/barcode", erpHandler.LookupBarcode)
 				erp.With(appMiddleware.MaxBodyBytes(16 << 20)).Put("/workspace", erpHandler.SaveWorkspace)
 				erp.With(loginLimiter.Middleware, appMiddleware.MaxBodyBytes(64 << 10)).Post("/update-key", erpHandler.UpdateAccessKey)
 			})

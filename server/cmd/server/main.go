@@ -97,7 +97,7 @@ func main() {
 	articleHandler := handler.NewArticleHandler(articleUC)
 	telegramHandler := handler.NewTelegramHandler(tgBotService, orderUC)
 	seoHandler := handler.NewSEOHandler(catalogRepo)
-	erpHandler := handler.NewERPHandler(erpRepo, authUC)
+	erpHandler := handler.NewERPHandler(erpRepo, catalogRepo, authUC)
 	authMiddleware := middleware.NewAuthMiddleware(authUC)
 
 	// 7. Chi HTTP Router & Static SPA Server

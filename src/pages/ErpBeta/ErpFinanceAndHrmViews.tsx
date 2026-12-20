@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Users,
   Wallet,
   Plus,
   Download,
@@ -8,11 +7,15 @@ import {
   Upload,
   ShieldCheck,
   Clock,
-  CheckCircle2,
   KeyRound,
   Building2,
   ArrowDownLeft,
   ArrowUpRight,
+  Printer,
+  Check,
+  X,
+  FileSpreadsheet,
+  TrendingUp,
 } from 'lucide-react';
 import {
   ErpEmployee,
@@ -50,6 +53,9 @@ interface SubViewProps {
   onResetDemo: () => void;
 }
 
+const INPUT_CLS =
+  'px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900';
+
 /* ============================================================================
    CRM: CLIENTS, SUPPLIERS & DEBT SETTLEMENT
    ============================================================================ */
@@ -64,7 +70,6 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
   const [newType, setNewType] = useState<'VIP Опт' | 'Мелкий опт' | 'Розница'>('VIP Опт');
   const [newLimit, setNewLimit] = useState(2000000);
 
-  // Debt payment modal state
   const [payingClientId, setPayingClientId] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState(500000);
   const [payAccount, setPayAccount] = useState<Exclude<PaymentAccount, 'В долг (Дебиторка)'>>('USDT (TRC20)');
@@ -102,7 +107,7 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
     setNewPhone('');
     setNewHandle('');
     setShowAddClient(false);
-    notify('Клиент сохранён в базе CRM!');
+    notify('Клиент сохранён в базе CRM.');
   };
 
   const handleReceiveDebtPayment = (clientId: string) => {
@@ -135,50 +140,56 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
       `${client.name} · +${fmtKrw(payAmount)} на ${payAccount}`
     );
     setPayingClientId(null);
-    notify(`Долг ${client.name} уменьшен на ${fmtKrw(payAmount)}, деньги зачислены в Кассу!`);
+    notify(`Долг ${client.name} уменьшен на ${fmtKrw(payAmount)}, сумма зачислена в кассу.`);
   };
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white rounded-2xl border border-[#E6DDD3] p-4">
-          <div className="text-[10px] font-bold uppercase text-[#8C7F75]">Клиентов в базе CRM</div>
-          <div className="text-xl font-extrabold mt-1">{state.counterparties.length} партнёров</div>
-          <div className="text-[11px] text-[#5E534B] mt-0.5">Казахстан · Узбекистан · РФ · Корея</div>
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Клиентов в базе CRM</div>
+          <div className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+            {state.counterparties.length} партнёров
+          </div>
+          <div className="text-[11px] text-slate-500 mt-0.5">Казахстан · Узбекистан · РФ · Корея</div>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E6DDD3] p-4">
-          <div className="text-[10px] font-bold uppercase text-[#8C7F75]">Нам должны оптовики (Дебиторка)</div>
-          <div className="text-xl font-extrabold text-rose-700 mt-1">{fmtKrw(totalReceivables)}</div>
-          <div className="text-[11px] text-[#5E534B] mt-0.5">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Дебиторка (нам должны)</div>
+          <div className="text-2xl font-extrabold text-rose-700 mt-1 font-mono tabular-nums">
+            {fmtKrw(totalReceivables)}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
             ~${Math.round(totalReceivables / state.rates.usdKrw).toLocaleString('en-US')} USD
           </div>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E6DDD3] p-4">
-          <div className="text-[10px] font-bold uppercase text-[#8C7F75]">Наш долг фабрикам Сеула</div>
-          <div className="text-xl font-extrabold text-amber-800 mt-1">{fmtKrw(totalSupplierDebt)}</div>
-          <div className="text-[11px] text-[#5E534B] mt-0.5">{state.suppliers.length} официальных поставщика</div>
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Кредиторка (фабрикам)</div>
+          <div className="text-2xl font-extrabold text-amber-700 mt-1 font-mono tabular-nums">
+            {fmtKrw(totalSupplierDebt)}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-0.5">{state.suppliers.length} официальных поставщика</div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="inline-flex bg-white border border-slate-200 rounded-lg p-0.5">
           <button
             type="button"
             onClick={() => setTab('clients')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-              tab === 'clients' ? 'bg-[#161210] text-white' : 'bg-white border border-[#E6DDD3] text-[#5E534B]'
+            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+              tab === 'clients' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Покупатели и Оптовики ({state.counterparties.length})
+            Покупатели ({state.counterparties.length})
           </button>
           <button
             type="button"
             onClick={() => setTab('suppliers')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-              tab === 'suppliers' ? 'bg-[#161210] text-white' : 'bg-white border border-[#E6DDD3] text-[#5E534B]'
+            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+              tab === 'suppliers' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Фабрики и Поставщики ({state.suppliers.length})
+            Поставщики ({state.suppliers.length})
           </button>
         </div>
 
@@ -187,9 +198,9 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
             type="button"
             onClick={() => {
               exportErpExcel('crm', state);
-              notify('Акт сверки взаиморасчётов (.xlsx) скачан!');
+              notify('Акт сверки взаиморасчётов (.xlsx) скачан.');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#D8CBBF] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-emerald-700" />
             <span>Акт сверки .xlsx</span>
@@ -198,7 +209,7 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
             <button
               type="button"
               onClick={() => setShowAddClient(!showAddClient)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#A6784D] text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Новый клиент</span>
@@ -210,7 +221,7 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
       {showAddClient && (
         <form
           onSubmit={handleAddClient}
-          className="bg-white rounded-2xl border border-[#A6784D]/50 p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+          className="bg-white rounded-xl border border-slate-300 p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 shadow-sm"
         >
           <input
             type="text"
@@ -218,33 +229,40 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
             placeholder="Имя / Компания *"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-semibold"
+            className={INPUT_CLS}
           />
           <input
             type="text"
             placeholder="Телефон WhatsApp"
             value={newPhone}
             onChange={(e) => setNewPhone(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-mono"
+            className={`${INPUT_CLS} font-mono`}
           />
           <input
             type="text"
             placeholder="@telegram / @insta"
             value={newHandle}
             onChange={(e) => setNewHandle(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs"
+            className={INPUT_CLS}
           />
           <input
             type="text"
             placeholder="Город"
             value={newCity}
             onChange={(e) => setNewCity(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs"
+            className={INPUT_CLS}
+          />
+          <input
+            type="text"
+            placeholder="Страна"
+            value={newCountry}
+            onChange={(e) => setNewCountry(e.target.value)}
+            className={INPUT_CLS}
           />
           <select
             value={newType}
             onChange={(e) => setNewType(e.target.value as any)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-semibold"
+            className={`${INPUT_CLS} font-semibold`}
           >
             <option value="VIP Опт">VIP Опт</option>
             <option value="Мелкий опт">Мелкий опт</option>
@@ -252,7 +270,7 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
           </select>
           <button
             type="submit"
-            className="px-4 py-2 rounded-xl bg-[#161210] text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
           >
             Сохранить
           </button>
@@ -262,30 +280,34 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
       {tab === 'clients' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {state.counterparties.map((c) => (
-            <div key={c.id} className="bg-white rounded-2xl border border-[#E6DDD3] p-4 space-y-3">
+            <div key={c.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm">{c.name}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#E6DDD3] text-[10px] font-bold text-[#A6784D]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-sm text-slate-900">{c.name}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">
                       {c.type}
                     </span>
                   </div>
-                  <div className="text-xs text-[#5E534B] mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5">
                     {c.city}, {c.country} · <span className="font-mono">{c.phone}</span> · {c.handle}
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase text-[#8C7F75]">Баланс долга</div>
-                  <div className={`font-mono font-extrabold text-sm ${c.debtKrw > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
-                    {c.debtKrw > 0 ? `Долг ${fmtKrw(c.debtKrw)}` : '0 ₩ (Чисто)'}
+                <div className="text-right shrink-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Баланс долга</div>
+                  <div
+                    className={`font-mono font-extrabold text-sm tabular-nums ${
+                      c.debtKrw > 0 ? 'text-rose-700' : 'text-emerald-700'
+                    }`}
+                  >
+                    {c.debtKrw > 0 ? fmtKrw(c.debtKrw) : '0 ₩'}
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFE8DF] text-xs">
-                <span className="text-[#5E534B]">
-                  Оборот: <strong className="font-mono text-[#161210]">{fmtKrw(c.totalOrdersKrw)}</strong> · Лимит:{' '}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
+                <span className="text-slate-500 tabular-nums">
+                  Оборот: <strong className="font-mono text-slate-900">{fmtKrw(c.totalOrdersKrw)}</strong> · Лимит:{' '}
                   <span className="font-mono">{fmtKrw(c.creditLimitKrw)}</span>
                 </span>
                 {c.debtKrw > 0 && (
@@ -295,26 +317,26 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
                       setPayingClientId(payingClientId === c.id ? null : c.id);
                       setPayAmount(c.debtKrw);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
                   >
-                    Принять оплату долга
+                    Принять оплату
                   </button>
                 )}
               </div>
 
               {payingClientId === c.id && (
-                <div className="bg-[#FAF7F2] rounded-xl p-3 border border-emerald-500/40 flex flex-wrap items-center gap-2">
+                <div className="bg-slate-50 rounded-lg p-3 border border-emerald-200 flex flex-wrap items-center gap-2">
                   <input
                     type="number"
                     step={10000}
                     value={payAmount}
                     onChange={(e) => setPayAmount(Number(e.target.value) || 0)}
-                    className="w-32 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8CBBF] text-xs font-mono font-bold"
+                    className="w-32 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-mono font-bold tabular-nums"
                   />
                   <select
                     value={payAccount}
                     onChange={(e) => setPayAccount(e.target.value as any)}
-                    className="px-2.5 py-1.5 rounded-lg bg-white border border-[#D8CBBF] text-xs font-semibold"
+                    className="px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-semibold"
                   >
                     <option value="USDT (TRC20)">USDT (TRC20)</option>
                     <option value="Hana Bank (KRW)">Hana Bank (KRW)</option>
@@ -324,9 +346,9 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
                   <button
                     type="button"
                     onClick={() => handleReceiveDebtPayment(c.id)}
-                    className="px-3 py-1.5 rounded-lg bg-[#161210] text-white text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-slate-900 text-white text-xs font-semibold cursor-pointer"
                   >
-                    Зачислить в Кассу
+                    Зачислить в кассу
                   </button>
                 </div>
               )}
@@ -336,18 +358,27 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {state.suppliers.map((s) => (
-            <div key={s.id} className="bg-white rounded-2xl border border-[#E6DDD3] p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#A6784D]" />
-                <span className="font-bold text-sm">{s.name}</span>
+            <div key={s.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 shadow-sm">
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4 text-slate-700" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-slate-900 leading-snug">{s.name}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    {s.city} · {s.contact}
+                  </div>
+                </div>
               </div>
-              <div className="text-xs text-[#5E534B]">
-                {s.city} · {s.contact} · <span className="font-mono">{s.phone}</span>
-              </div>
-              <div className="pt-2 border-t border-[#EFE8DF] flex items-center justify-between text-xs">
-                <span className="text-[#8C7F75]">Закуплено: {fmtKrw(s.totalPurchasedKrw)}</span>
-                <span className={`font-mono font-bold ${s.ourDebtKrw > 0 ? 'text-amber-800' : 'text-emerald-700'}`}>
-                  {s.ourDebtKrw > 0 ? `К оплате: ${fmtKrw(s.ourDebtKrw)}` : 'Оплачено'}
+              <div className="text-[11px] font-mono text-slate-600">{s.phone}</div>
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500 tabular-nums">Закупки: {fmtKrw(s.totalPurchasedKrw)}</span>
+                <span
+                  className={`font-mono font-bold tabular-nums ${
+                    s.ourDebtKrw > 0 ? 'text-amber-700' : 'text-emerald-700'
+                  }`}
+                >
+                  {s.ourDebtKrw > 0 ? `Долг ${fmtKrw(s.ourDebtKrw)}` : 'Оплачено'}
                 </span>
               </div>
             </div>
@@ -359,9 +390,9 @@ export const ErpCrmView: React.FC<SubViewProps> = ({ state, currentUser, updateS
 };
 
 /* ============================================================================
-   CASHBOX & TREASURY (КАССА И БАНКИ КОРЕИ)
+   CASHBOX, TREASURY & P&L BREAKDOWN
    ============================================================================ */
-export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, updateState, notify }) => {
+export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, perms, updateState, notify }) => {
   const [txType, setTxType] = useState<'in' | 'out'>('out');
   const [txCategory, setTxCategory] = useState<ErpSandboxState['cashTransactions'][0]['category']>(
     'Аренда и хозрасходы Кванджу'
@@ -382,6 +413,22 @@ export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, upd
     state.cashTransactions
       .filter((t) => t.account === acc)
       .reduce((sum, t) => sum + (t.type === 'in' ? t.amountKrw : -t.amountKrw), 0);
+
+  const activeSales = state.sales.filter((s) => s.status !== 'cancelled');
+  const totalRevenue = activeSales.reduce((a, s) => a + s.totalKrw, 0);
+  const totalCogs = activeSales.reduce((a, s) => a + s.costTotalKrw, 0);
+  const grossProfit = totalRevenue - totalCogs;
+  const opex = state.cashTransactions
+    .filter(
+      (t) =>
+        t.type === 'out' &&
+        (t.category === 'Аренда и хозрасходы Кванджу' ||
+          t.category === 'Логистика и коробки карго' ||
+          t.category === 'Выплата ЗП / Аванс')
+    )
+    .reduce((a, t) => a + t.amountKrw, 0);
+  const netProfit = grossProfit - opex;
+  const grossMarginPct = totalRevenue > 0 ? ((grossProfit / totalRevenue) * 100).toFixed(1) : '0.0';
 
   const handleCreateTx = (e: React.FormEvent) => {
     e.preventDefault();
@@ -405,11 +452,11 @@ export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, upd
           ...prev.cashTransactions,
         ],
       }),
-      txType === 'in' ? 'Приходный кассовый ордер' : 'Расходный кассовый ордер',
-      `${txAccount} · ${txType === 'in' ? '+' : '-'}${fmtKrw(txAmount)} (${txCategory})`
+      txType === 'in' ? 'Приходный кассовый ордер (ПКО)' : 'Расходный кассовый ордер (РКО)',
+      `${txAccount} · ${txType === 'in' ? '+' : '−'}${fmtKrw(txAmount)} (${txCategory})`
     );
     setTxNote('');
-    notify('Кассовая операция проведена!');
+    notify('Кассовая операция проведена.');
   };
 
   return (
@@ -419,15 +466,19 @@ export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, upd
         {accounts.map((acc) => {
           const bal = getBalance(acc);
           return (
-            <div key={acc} className="bg-white rounded-2xl border border-[#E6DDD3] p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase text-[#8C7F75]">{acc}</span>
-                <Wallet className="w-3.5 h-3.5 text-[#A6784D]" />
+            <div key={acc} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 truncate">{acc}</span>
+                <Wallet className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               </div>
-              <div className={`text-lg sm:text-xl font-extrabold font-mono mt-1.5 ${bal < 0 ? 'text-rose-700' : 'text-[#161210]'}`}>
+              <div
+                className={`text-lg sm:text-xl font-extrabold font-mono tabular-nums mt-1.5 ${
+                  bal < 0 ? 'text-rose-700' : 'text-slate-900'
+                }`}
+              >
                 {fmtKrw(bal)}
               </div>
-              <div className="text-[11px] text-[#8C7F75] mt-0.5">
+              <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
                 ~${Math.round(bal / state.rates.usdKrw).toLocaleString('en-US')} USD
               </div>
             </div>
@@ -435,39 +486,77 @@ export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, upd
         })}
       </div>
 
+      {/* Compact P&L Strip */}
+      {perms.canSeeCostAndProfit && (
+        <div className="bg-slate-900 text-white rounded-xl p-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+              <TrendingUp className="w-3 h-3" />
+              <span>Выручка (продажи)</span>
+            </div>
+            <div className="text-lg font-extrabold font-mono tabular-nums mt-1">{fmtKrw(totalRevenue)}</div>
+          </div>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Себестоимость (COGS)</div>
+            <div className="text-lg font-extrabold font-mono tabular-nums text-slate-200 mt-1">{fmtKrw(totalCogs)}</div>
+          </div>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Валовая прибыль</div>
+            <div className="text-lg font-extrabold font-mono tabular-nums text-emerald-400 mt-1">
+              {fmtKrw(grossProfit)} <span className="text-xs font-semibold text-emerald-300">({grossMarginPct}%)</span>
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Операц. прибыль (после OPEX)
+            </div>
+            <div
+              className={`text-lg font-extrabold font-mono tabular-nums mt-1 ${
+                netProfit >= 0 ? 'text-amber-300' : 'text-rose-400'
+              }`}
+            >
+              {fmtKrw(netProfit)}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Add Cash Transaction Form */}
       <form
         onSubmit={handleCreateTx}
-        className="bg-white rounded-2xl border border-[#E6DDD3] p-4 space-y-3"
+        className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm"
       >
-        <div className="text-xs font-bold uppercase tracking-wider text-[#8C7F75]">
-          Быстрое внесение прихода / расхода (ДДС)
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Новый кассовый ордер (ПКО / РКО)
+          </span>
+          {perms.canExportFullExcel && (
+            <button
+              type="button"
+              onClick={() => {
+                exportErpExcel('pnl', state);
+                notify('Отчёт P&L и ДДС (.xlsx) скачан.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-700" />
+              <span>P&L .xlsx</span>
+            </button>
+          )}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-          <select
-            value={txType}
-            onChange={(e) => setTxType(e.target.value as 'in' | 'out')}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-bold"
-          >
-            <option value="in">+ Приход денег</option>
-            <option value="out">− Расход денег</option>
+          <select value={txType} onChange={(e) => setTxType(e.target.value as 'in' | 'out')} className={`${INPUT_CLS} font-semibold`}>
+            <option value="in">+ Приход (ПКО)</option>
+            <option value="out">− Расход (РКО)</option>
           </select>
-          <select
-            value={txAccount}
-            onChange={(e) => setTxAccount(e.target.value as any)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-semibold"
-          >
+          <select value={txAccount} onChange={(e) => setTxAccount(e.target.value as any)} className={INPUT_CLS}>
             {accounts.map((a) => (
               <option key={a} value={a}>
                 {a}
               </option>
             ))}
           </select>
-          <select
-            value={txCategory}
-            onChange={(e) => setTxCategory(e.target.value as any)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-semibold"
-          >
+          <select value={txCategory} onChange={(e) => setTxCategory(e.target.value as any)} className={INPUT_CLS}>
             <option value="Оплата заказа">Оплата заказа</option>
             <option value="Погашение долга клиентом">Погашение долга клиентом</option>
             <option value="Оплата фабрике / поставщику">Оплата фабрике / поставщику</option>
@@ -481,49 +570,55 @@ export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, upd
             value={txAmount}
             onChange={(e) => setTxAmount(Number(e.target.value) || 0)}
             placeholder="Сумма ₩"
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-mono font-bold"
+            className={`${INPUT_CLS} font-mono font-bold tabular-nums`}
           />
           <input
             type="text"
             value={txCounterparty}
             onChange={(e) => setTxCounterparty(e.target.value)}
             placeholder="Кому / От кого"
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs"
+            className={INPUT_CLS}
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-xl bg-[#161210] text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
           >
-            Провести по кассе
+            Провести ордер
           </button>
         </div>
       </form>
 
       {/* Cashflow Ledger */}
-      <div className="bg-white rounded-2xl border border-[#E6DDD3] overflow-hidden">
-        <div className="divide-y divide-[#EFE8DF]">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Журнал движения денежных средств ({state.cashTransactions.length})
+        </div>
+        <div className="divide-y divide-slate-100">
           {state.cashTransactions.map((tx) => (
-            <div key={tx.id} className="p-3.5 sm:px-5 flex items-center justify-between gap-3 text-xs">
+            <div key={tx.id} className="px-4 py-3 flex items-center justify-between gap-3 text-xs hover:bg-slate-50">
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                    tx.type === 'in' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                    tx.type === 'in'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
                   }`}
                 >
                   {tx.type === 'in' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold truncate">
-                    {tx.category} · <span className="text-[#5E534B] font-normal">{tx.counterpartyName}</span>
+                  <div className="font-semibold text-slate-900 truncate">
+                    {tx.category} <span className="text-slate-400">·</span>{' '}
+                    <span className="text-slate-600 font-normal">{tx.counterpartyName}</span>
                   </div>
-                  <div className="text-[11px] text-[#8C7F75] truncate">
-                    {tx.date} · {tx.account} · {tx.docRef} · Провёл: {tx.createdBy}
+                  <div className="text-[11px] text-slate-500 truncate">
+                    {tx.date} · {tx.account} · <span className="font-mono">{tx.docRef}</span> · {tx.createdBy}
                     {tx.note ? ` · ${tx.note}` : ''}
                   </div>
                 </div>
               </div>
               <div
-                className={`font-mono font-extrabold text-sm shrink-0 ${
+                className={`font-mono font-bold text-sm tabular-nums shrink-0 ${
                   tx.type === 'in' ? 'text-emerald-700' : 'text-rose-700'
                 }`}
               >
@@ -539,10 +634,21 @@ export const ErpCashboxView: React.FC<SubViewProps> = ({ state, currentUser, upd
 };
 
 /* ============================================================================
-   HRM, MOBILE SHIFT CLOCK-IN, PAYROLL & RBAC STAFF MANAGER
+   HRM, MOBILE SHIFT CLOCK-IN, PAYROLL, PAYSLIP & RBAC MATRIX
    ============================================================================ */
 export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, updateState, notify }) => {
   const [showAddStaff, setShowAddStaff] = useState(false);
+  const [showRbacMatrix, setShowRbacMatrix] = useState(false);
+  const [payslipEmp, setPayslipEmp] = useState<{
+    emp: ErpEmployee;
+    basePay: number;
+    salesKpi: number;
+    paidSales: number;
+    totalBoxes: number;
+    boxKpi: number;
+    netPay: number;
+  } | null>(null);
+
   const [staffName, setStaffName] = useState('');
   const [staffRole, setStaffRole] = useState<ErpRole>('warehouse');
   const [staffJob, setStaffJob] = useState('Кладовщик-комплектовщик');
@@ -573,7 +679,7 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
         'Завершена рабочая смена',
         `${currentUser.name} · Выход в ${nowTime} (+1 смена в табель)`
       );
-      notify('Смена закрыта и засчитана в табель!');
+      notify('Смена закрыта и засчитана в табель.');
     } else {
       updateState(
         (prev) => ({
@@ -591,10 +697,10 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
             ...prev.shifts,
           ],
         }),
-        'Открыта рабочая смена с телефона',
+        'Открыта рабочая смена',
         `${currentUser.name} · Приход в ${nowTime}`
       );
-      notify(`Смена открыта в ${nowTime}! Удачной работы.`);
+      notify(`Смена открыта в ${nowTime}.`);
     }
   };
 
@@ -633,69 +739,137 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
     );
     setStaffName('');
     setShowAddStaff(false);
-    notify('Сотрудник создан! Теперь он может входить с телефона по своему PIN.');
+    notify('Сотрудник создан и может входить по PIN.');
   };
+
+  const rbacRows: Array<{ label: string; key: keyof RolePermissions }> = [
+    { label: 'Видеть закупочные цены и прибыль', key: 'canSeeCostAndProfit' },
+    { label: 'Склад, приёмка, редактирование SKU', key: 'canManageStockAndReception' },
+    { label: 'Сборка и маркировка коробок карго', key: 'canPackOrders' },
+    { label: 'Касса POS и оптовые продажи', key: 'canCreateSales' },
+    { label: 'Ревизия полок и списания', key: 'canManageWriteOffs' },
+    { label: 'CRM и приём оплат долгов', key: 'canManageCrm' },
+    { label: 'Касса, банки и P&L', key: 'canManageCashbox' },
+    { label: 'Ведомость зарплаты всей команды', key: 'canManageAllPayroll' },
+    { label: 'Полная книга Excel (6 листов)', key: 'canExportFullExcel' },
+    { label: 'Управление ролями и боевым режимом', key: 'canManageSettingsAndStaff' },
+  ];
+
+  const roles: ErpRole[] = ['owner', 'warehouse', 'sales', 'accountant'];
 
   return (
     <div className="space-y-4">
-      {/* Mobile-Friendly Shift Clock-In Banner */}
-      <div className="bg-[#161210] text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Shift Clock-In Banner */}
+      <div className="bg-slate-900 text-white rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#A6784D]/25 border border-[#A6784D]/50 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 text-[#E6C39C]" />
+          <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5 text-amber-300" />
           </div>
           <div>
             <div className="text-sm font-bold">
-              Табель смен: {currentUser.name} ({ROLE_PERMISSIONS[currentUser.role].shortLabel})
+              Табель смен: {currentUser.name}{' '}
+              <span className="text-slate-400 font-normal">({ROLE_PERMISSIONS[currentUser.role].shortLabel})</span>
             </div>
-            <div className="text-xs text-white/70">
-              {activeShiftForCurrent
-                ? `🟢 Сейчас на смене с ${activeShiftForCurrent.clockIn} · Отработано в месяце: ${currentUser.shiftsWorked} см.`
-                : `Смена не открыта · Отработано в месяце: ${currentUser.shiftsWorked} см.`}
+            <div className="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
+              <span
+                className={`w-2 h-2 rounded-full ${activeShiftForCurrent ? 'bg-emerald-400' : 'bg-slate-500'}`}
+              />
+              <span>
+                {activeShiftForCurrent
+                  ? `На смене с ${activeShiftForCurrent.clockIn} · Отработано: ${currentUser.shiftsWorked} см.`
+                  : `Смена закрыта · Отработано в месяце: ${currentUser.shiftsWorked} см.`}
+              </span>
             </div>
           </div>
         </div>
         <button
           type="button"
           onClick={toggleShift}
-          className={`px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
+          className={`px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
             activeShiftForCurrent
               ? 'bg-rose-600 hover:bg-rose-500 text-white'
-              : 'bg-emerald-500 hover:bg-emerald-400 text-black'
+              : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
           }`}
         >
-          {activeShiftForCurrent ? '⏹ Завершить смену (+1 в табель)' : '▶ Начать смену на складе'}
+          {activeShiftForCurrent ? 'Завершить смену (+1 в табель)' : 'Начать смену на складе'}
         </button>
       </div>
 
-      {/* Top Actions for Owner / Accountant */}
+      {/* Top Actions */}
       {perms.canManageAllPayroll && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs text-[#5E534B]">
-            Формула ФОТ: <strong>Оклад / Смены + % с оплаченных заказов + Сборка коробок карго − Авансы</strong>
+          <div className="text-xs text-slate-600">
+            Формула ФОТ: <strong className="text-slate-900">Оклад / Смены + % продаж + Коробки карго − Авансы</strong>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowRbacMatrix((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-slate-700" />
+              <span>{showRbacMatrix ? 'Скрыть матрицу прав' : 'Матрица ролей RBAC'}</span>
+            </button>
             <button
               type="button"
               onClick={() => {
                 exportErpExcel('payroll', state);
-                notify('Зарплатная ведомость (.xlsx) скачана!');
+                notify('Зарплатная ведомость (.xlsx) скачана.');
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#D8CBBF] text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Ведомость ЗП .xlsx</span>
+              <span>Ведомость .xlsx</span>
             </button>
             {perms.canManageSettingsAndStaff && (
               <button
                 type="button"
                 onClick={() => setShowAddStaff(!showAddStaff)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#A6784D] text-white text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Добавить сотрудника и PIN</span>
+                <span>Добавить сотрудника</span>
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* RBAC Matrix */}
+      {showRbacMatrix && (
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            Матрица разграничения прав доступа (RBAC)
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                  <th className="py-2.5 px-4">Раздел / Право</th>
+                  {roles.map((r) => (
+                    <th key={r} className="py-2.5 px-3 text-center">
+                      {ROLE_PERMISSIONS[r].shortLabel}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {rbacRows.map((row) => (
+                  <tr key={row.key} className="hover:bg-slate-50">
+                    <td className="py-2 px-4 font-medium text-slate-800">{row.label}</td>
+                    {roles.map((r) => (
+                      <td key={r} className="py-2 px-3 text-center">
+                        {ROLE_PERMISSIONS[r][row.key] ? (
+                          <Check className="w-4 h-4 text-emerald-600 inline-block" />
+                        ) : (
+                          <X className="w-3.5 h-3.5 text-slate-300 inline-block" />
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
@@ -703,7 +877,7 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
       {showAddStaff && perms.canManageSettingsAndStaff && (
         <form
           onSubmit={handleAddStaff}
-          className="bg-white rounded-2xl border border-[#A6784D]/50 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3"
+          className="bg-white rounded-xl border border-slate-300 p-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 shadow-sm"
         >
           <input
             type="text"
@@ -711,24 +885,20 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
             placeholder="ФИО сотрудника *"
             value={staffName}
             onChange={(e) => setStaffName(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-semibold"
+            className={INPUT_CLS}
           />
-          <select
-            value={staffRole}
-            onChange={(e) => setStaffRole(e.target.value as ErpRole)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-bold"
-          >
-            <option value="warehouse">Кладовщик / ТСД (Смартфон)</option>
-            <option value="sales">Менеджер продаж (TG/WA)</option>
-            <option value="accountant">Бухгалтер / Финансист</option>
-            <option value="owner">Совладелец / Директор</option>
+          <select value={staffRole} onChange={(e) => setStaffRole(e.target.value as ErpRole)} className={`${INPUT_CLS} font-semibold`}>
+            <option value="warehouse">Кладовщик / ТСД</option>
+            <option value="sales">Менеджер продаж</option>
+            <option value="accountant">Бухгалтер / Финансы</option>
+            <option value="owner">Директор</option>
           </select>
           <input
             type="text"
             placeholder="Должность"
             value={staffJob}
             onChange={(e) => setStaffJob(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs"
+            className={INPUT_CLS}
           />
           <input
             type="text"
@@ -736,19 +906,19 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
             placeholder="4-значный PIN"
             value={staffPin}
             onChange={(e) => setStaffPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs font-mono font-bold"
+            className={`${INPUT_CLS} font-mono font-bold`}
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-xl bg-[#161210] text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
           >
             Создать доступ
           </button>
         </form>
       )}
 
-      {/* Responsive Employee Payroll Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      {/* Employee Payroll Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {visibleEmployees.map((emp) => {
           const paidSalesForEmp = state.sales
             .filter((s) => s.status !== 'cancelled' && s.managerId === emp.id)
@@ -764,107 +934,123 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
           const netPay = basePay + salesKpi + boxKpi + emp.bonusKrw - emp.advanceKrw;
 
           return (
-            <div key={emp.id} className="bg-white rounded-2xl border border-[#E6DDD3] p-4 space-y-3">
+            <div key={emp.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
               <div className="flex items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-sm">{emp.name}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#161210] text-[#E6C39C] text-[10px] font-bold">
+                    <span className="font-bold text-sm text-slate-900">{emp.name}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${ROLE_PERMISSIONS[emp.role].badgeColor}`}
+                    >
                       {ROLE_PERMISSIONS[emp.role].shortLabel}
                     </span>
                     {perms.canManageSettingsAndStaff && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E6DDD3] font-mono text-[10px] text-[#5E534B]">
-                        PIN: {emp.pin}
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] text-slate-600">
+                        PIN {emp.pin}
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-[#5E534B] mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5">
                     {emp.jobTitle} · {emp.bankInfo}
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase text-[#8C7F75]">На руки к выплате</div>
-                  <div className="font-mono font-extrabold text-base text-[#161210]">{fmtKrw(netPay)}</div>
+                <div className="text-right shrink-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">К выплате</div>
+                  <div className="font-mono font-extrabold text-base tabular-nums text-slate-900">{fmtKrw(netPay)}</div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FAF7F2] rounded-xl p-3 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs">
                 <div>
-                  <div className="text-[10px] text-[#8C7F75]">Смены / Оклад</div>
-                  <div className="font-mono font-bold mt-0.5">
+                  <div className="text-[10px] text-slate-500">Смены / Оклад</div>
+                  <div className="font-mono font-bold tabular-nums text-slate-900 mt-0.5">
                     {emp.shiftsWorked} см. · {fmtKrw(basePay)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#8C7F75]">KPI Продаж ({emp.commissionPct}%)</div>
-                  <div className="font-mono font-bold text-emerald-700 mt-0.5">+{fmtKrw(salesKpi)}</div>
+                  <div className="text-[10px] text-slate-500">KPI ({emp.commissionPct}%)</div>
+                  <div className="font-mono font-bold tabular-nums text-emerald-700 mt-0.5">+{fmtKrw(salesKpi)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#8C7F75]">Коробки ({totalBoxes} шт)</div>
-                  <div className="font-mono font-bold text-emerald-700 mt-0.5">+{fmtKrw(boxKpi)}</div>
+                  <div className="text-[10px] text-slate-500">Коробки ({totalBoxes})</div>
+                  <div className="font-mono font-bold tabular-nums text-emerald-700 mt-0.5">+{fmtKrw(boxKpi)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#8C7F75]">Аванс выдан</div>
-                  <div className="font-mono font-bold text-rose-700 mt-0.5">−{fmtKrw(emp.advanceKrw)}</div>
+                  <div className="text-[10px] text-slate-500">Аванс</div>
+                  <div className="font-mono font-bold tabular-nums text-rose-700 mt-0.5">−{fmtKrw(emp.advanceKrw)}</div>
                 </div>
               </div>
 
-              {perms.canManageAllPayroll && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateState(
-                          (prev) => ({
-                            ...prev,
-                            employees: prev.employees.map((x) =>
-                              x.id === emp.id ? { ...x, shiftsWorked: x.shiftsWorked + 1 } : x
-                            ),
-                          }),
-                          'Корректировка табеля (+1 смена)',
-                          emp.name
-                        )
-                      }
-                      className="px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#D8CBBF] font-semibold cursor-pointer"
-                    >
-                      +1 смена
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateState(
-                          (prev) => ({
-                            ...prev,
-                            employees: prev.employees.map((x) =>
-                              x.id === emp.id ? { ...x, advanceKrw: x.advanceKrw + 200000 } : x
-                            ),
-                            cashTransactions: [
-                              {
-                                id: `tx_${Date.now()}`,
-                                date: todayIso(),
-                                type: 'out',
-                                category: 'Выплата ЗП / Аванс',
-                                account: 'Hana Bank (KRW)',
-                                amountKrw: 200000,
-                                counterpartyName: emp.name,
-                                docRef: 'АВАНС-HRM',
-                                createdBy: currentUser.name,
-                                note: 'Выдача аванса на карту',
-                              },
-                              ...prev.cashTransactions,
-                            ],
-                          }),
-                          'Выдан аванс сотруднику (списано из Кассы)',
-                          `${emp.name} · 200 000 ₩`
-                        )
-                      }
-                      className="px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#D8CBBF] font-semibold cursor-pointer"
-                    >
-                      Выдать аванс 200k ₩
-                    </button>
-                  </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPayslipEmp({ emp, basePay, salesKpi, paidSales: paidSalesForEmp, totalBoxes, boxKpi, netPay })
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-slate-800 cursor-pointer"
+                  >
+                    <Printer className="w-3 h-3" />
+                    <span>Листок</span>
+                  </button>
+                  {perms.canManageAllPayroll && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateState(
+                            (prev) => ({
+                              ...prev,
+                              employees: prev.employees.map((x) =>
+                                x.id === emp.id ? { ...x, shiftsWorked: x.shiftsWorked + 1 } : x
+                              ),
+                            }),
+                            'Корректировка табеля (+1 смена)',
+                            emp.name
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 cursor-pointer"
+                      >
+                        +1 смена
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateState(
+                            (prev) => ({
+                              ...prev,
+                              employees: prev.employees.map((x) =>
+                                x.id === emp.id ? { ...x, advanceKrw: x.advanceKrw + 200000 } : x
+                              ),
+                              cashTransactions: [
+                                {
+                                  id: `tx_${Date.now()}`,
+                                  date: todayIso(),
+                                  type: 'out',
+                                  category: 'Выплата ЗП / Аванс',
+                                  account: 'Hana Bank (KRW)',
+                                  amountKrw: 200000,
+                                  counterpartyName: emp.name,
+                                  docRef: 'АВАНС-HRM',
+                                  createdBy: currentUser.name,
+                                  note: 'Выдача аванса на карту',
+                                },
+                                ...prev.cashTransactions,
+                              ],
+                            }),
+                            'Выдан аванс сотруднику',
+                            `${emp.name} · 200 000 ₩`
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 cursor-pointer"
+                      >
+                        Аванс 200k ₩
+                      </button>
+                    </>
+                  )}
+                </div>
 
+                {perms.canManageAllPayroll && (
                   <button
                     type="button"
                     onClick={() =>
@@ -881,26 +1067,109 @@ export const ErpHrmView: React.FC<SubViewProps> = ({ state, currentUser, perms, 
                         emp.name
                       )
                     }
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${
                       emp.paidStatus === 'Выплачено'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-900'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'
                     }`}
                   >
                     {emp.paidStatus}
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           );
         })}
       </div>
+
+      {/* Printable Payslip Modal */}
+      {payslipEmp && (
+        <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 print:bg-white print:p-0">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden print:shadow-none print:border-0">
+            <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between print:hidden">
+              <div className="text-sm font-bold">Расчётный листок · {payslipEmp.emp.name}</div>
+              <button
+                type="button"
+                onClick={() => setPayslipEmp(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4 text-xs">
+              <div className="pb-3 border-b border-slate-200">
+                <div className="font-extrabold text-base text-slate-900">{state.settings.companyName}</div>
+                <div className="text-slate-500">Расчётный листок сотрудника · {todayIso()}</div>
+              </div>
+              <div className="space-y-1">
+                <div className="font-bold text-sm text-slate-900">{payslipEmp.emp.name}</div>
+                <div className="text-slate-600">{payslipEmp.emp.jobTitle}</div>
+                <div className="text-slate-500 font-mono">{payslipEmp.emp.bankInfo}</div>
+              </div>
+              <table className="w-full text-xs">
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="py-2 text-slate-600">Оклад / Смены ({payslipEmp.emp.shiftsWorked} см.)</td>
+                    <td className="py-2 text-right font-mono font-semibold tabular-nums">{fmtKrw(payslipEmp.basePay)}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-600">
+                      Комиссия с продаж ({payslipEmp.emp.commissionPct}% от {fmtKrw(payslipEmp.paidSales)})
+                    </td>
+                    <td className="py-2 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                      +{fmtKrw(payslipEmp.salesKpi)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 text-slate-600">
+                      Сборка карго ({payslipEmp.totalBoxes} кор. × {fmtKrw(payslipEmp.emp.ratePerBoxKrw)})
+                    </td>
+                    <td className="py-2 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                      +{fmtKrw(payslipEmp.boxKpi)}
+                    </td>
+                  </tr>
+                  {payslipEmp.emp.bonusKrw > 0 && (
+                    <tr>
+                      <td className="py-2 text-slate-600">Премия</td>
+                      <td className="py-2 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                        +{fmtKrw(payslipEmp.emp.bonusKrw)}
+                      </td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td className="py-2 text-slate-600">Удержано (аванс)</td>
+                    <td className="py-2 text-right font-mono font-semibold text-rose-700 tabular-nums">
+                      −{fmtKrw(payslipEmp.emp.advanceKrw)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="pt-3 border-t-2 border-slate-900 flex items-center justify-between">
+                <span className="font-bold text-slate-900">ИТОГО К ВЫПЛАТЕ</span>
+                <span className="font-mono font-extrabold text-lg tabular-nums text-slate-900">
+                  {fmtKrw(payslipEmp.netPay)}
+                </span>
+              </div>
+              <div className="flex justify-end gap-2 pt-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Печать / PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 /* ============================================================================
-   DEEP EXCEL (.XLSX) STUDIO & 1-CLICK БИЗНЕС.РУ MIGRATION WIZARD
+   EXCEL (.XLSX) STUDIO & БИЗНЕС.РУ MIGRATION WIZARD
    ============================================================================ */
 export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
   state,
@@ -917,35 +1186,49 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
 
   const handleFullCatalogPull = async () => {
     setSyncingStore(true);
-    setSyncProgress('Подключение к каталогу витрины...');
+    setSyncProgress('Подключение к каталогу...');
     try {
       const res = await syncFullStorefrontCatalogIntoErp(state.products, (loaded, total) => {
-        setSyncProgress(`Загружено ${loaded} из ${total} позиций...`);
+        setSyncProgress(`Загружено ${loaded} из ${total}...`);
       });
       updateState(
-        (prev) => ({ ...prev, products: res.merged }),
-        'Полный импорт товаров витрины (b-catalog)',
+        (prev) => ({
+          ...prev,
+          products: res.merged,
+          settings: { ...prev.settings, autoSyncedCatalog: true },
+        }),
+        'Полный импорт товаров витрины',
         `Добавлено: ${res.addedCount}, обновлено: ${res.updatedCount}`
       );
-      notify(`Готово! В складе теперь ${res.merged.length} реальных товаров (+${res.addedCount} новых).`);
+      notify(`Готово. В складе ${res.merged.length} товаров (+${res.addedCount} новых).`);
     } catch {
-      notify('Не удалось связаться с API витрины — проверьте соединение.');
+      notify('Не удалось связаться с API витрины.');
     } finally {
       setSyncingStore(false);
       setSyncProgress('');
     }
   };
 
-  const handlePasteImport = () => {
-    if (!pasteText.trim()) return;
-    const res = importProductsFromSpreadsheetText(pasteText, state.products);
+  const handleTextImport = (text: string, label: string) => {
+    if (!text.trim()) return;
+    const res = importProductsFromSpreadsheetText(text, state.products);
     updateState(
       (prev) => ({ ...prev, products: res.merged }),
-      'Импорт таблицы остатков из Бизнес.Ру / Excel',
+      label,
       `Новых: ${res.importedCount}, обновлено: ${res.updatedCount}`
     );
-    setPasteText('');
-    notify(`Импортировано! Добавлено: ${res.importedCount}, обновлено: ${res.updatedCount}.`);
+    notify(`Импортировано: +${res.importedCount} новых, обновлено ${res.updatedCount}.`);
+  };
+
+  const handleCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      handleTextImport(String(reader.result || ''), `Загрузка файла CSV/TSV (${file.name})`);
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
   };
 
   const handleJsonBackupDownload = () => {
@@ -956,7 +1239,7 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
     a.download = `MK_ERP_Backup_${todayIso()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    notify('Полный резервный бэкап (.json) сохранён!');
+    notify('Резервный бэкап (.json) сохранён.');
   };
 
   const handleJsonRestore = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -967,47 +1250,53 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
       try {
         const parsed = JSON.parse(String(reader.result));
         const upgraded = upgradeErpState(parsed);
-        updateState(() => upgraded, 'Восстановление базы из резервной копии JSON', file.name);
-        notify(`База успешно восстановлена (${upgraded.products.length} товаров)!`);
+        updateState(() => upgraded, 'Восстановление базы из JSON', file.name);
+        notify(`База восстановлена (${upgraded.products.length} товаров).`);
       } catch {
-        notify('Ошибка чтения файла резервной копии.');
+        notify('Ошибка чтения JSON файла.');
       }
     };
     reader.readAsText(file);
   };
 
   return (
-    <div className="space-y-5">
-      {/* 1-Click Migration Hero Card ("Вжух — и переехали с Бизнес.Ру!") */}
+    <div className="space-y-4">
+      {/* Migration Card */}
       {perms.canManageStockAndReception && (
-        <div className="bg-[#161210] text-white rounded-3xl p-5 sm:p-6 border border-[#A6784D]/40 space-y-4">
+        <div className="bg-slate-900 text-white rounded-xl p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#E6C39C]">
-                БЫСТРЫЙ ПЕРЕЕЗД С БИЗНЕС.РУ ЗА 10 СЕКУНД
+              <div className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                Миграция с Бизнес.Ру / МойСклад / Excel
               </div>
-              <h3 className="text-lg font-extrabold">
-                Подтянуть все 1 300+ реальных товаров магазина и остатки в 1 клик
+              <h3 className="text-base sm:text-lg font-extrabold">
+                Синхронизация всех реальных товаров магазина в 1 клик
               </h3>
-              <p className="text-xs text-white/75 max-w-2xl">
-                Автоматически загружает все карточки с витрины (фото, реальные названия, бренды, цены в ₩ и граммовку из скобок для карго), не затирая уже настроенные ячейки и закупочные цены.
+              <p className="text-xs text-slate-300 max-w-2xl">
+                Подтягивает карточки с витрины (фото, названия, бренды, цены в ₩ и вес из скобок для карго), сохраняя уже заданные ячейки и закупочные цены.
               </p>
             </div>
             <button
               type="button"
               disabled={syncingStore}
               onClick={handleFullCatalogPull}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#A6784D] hover:bg-[#91663E] text-white text-xs font-extrabold cursor-pointer shrink-0 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0 disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 ${syncingStore ? 'animate-spin' : ''}`} />
-              <span>{syncingStore ? syncProgress || 'Импорт...' : '⚡ Загрузить весь каталог с витрины'}</span>
+              <span>{syncingStore ? syncProgress || 'Импорт...' : 'Синхронизировать каталог'}</span>
             </button>
           </div>
 
-          {/* Copy-Paste Spreadsheet Importer */}
-          <div className="pt-3 border-t border-white/10 space-y-2">
-            <div className="text-xs font-semibold text-white/90">
-              Или вставьте скопированные строки прямо из выгрузки Excel Бизнес.Ру (Штрихкод | Название | Бренд | Остаток | Закупка ₩ | Опт ₩ | Розница ₩ | EXP):
+          <div className="pt-3 border-t border-white/10 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+              <span>
+                Формат вставки или файла: <strong className="text-white font-mono">Штрихкод | Название | Бренд | Остаток | Закупка | Опт | Розница | EXP</strong>
+              </span>
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Загрузить .csv / .tsv</span>
+                <input type="file" accept=".csv,.tsv,.txt" onChange={handleCsvUpload} className="hidden" />
+              </label>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
               <textarea
@@ -1015,14 +1304,17 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
                 value={pasteText}
                 onChange={(e) => setPasteText(e.target.value)}
                 placeholder="8801051942019	O HUI Age Recovery Set	O HUI	50	48000	64000	75000	2028-11-30"
-                className="flex-1 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-white/35 font-mono outline-none focus:border-[#E6C39C]"
+                className="flex-1 rounded-lg bg-white/10 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-400 font-mono outline-none focus:border-amber-400"
               />
               <button
                 type="button"
-                onClick={handlePasteImport}
-                className="px-4 py-2.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold cursor-pointer shrink-0"
+                onClick={() => {
+                  handleTextImport(pasteText, 'Импорт таблицы из Бизнес.Ру / Excel');
+                  setPasteText('');
+                }}
+                className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
               >
-                Импортировать строки
+                Импортировать
               </button>
             </div>
           </div>
@@ -1030,9 +1322,9 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
       )}
 
       {/* Currency & Cargo Rates */}
-      <div className="bg-white rounded-2xl border border-[#E6DDD3] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 shadow-sm">
         <div>
-          <label className="text-[10px] font-bold uppercase text-[#8C7F75]">Курс USD (₩ за 1 $)</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Курс USD (₩ за 1 $)</label>
           <input
             type="number"
             value={state.rates.usdKrw}
@@ -1042,11 +1334,11 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
                 rates: { ...prev.rates, usdKrw: Number(e.target.value) || 1380 },
               }))
             }
-            className="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] font-mono font-bold text-sm"
+            className={`w-full mt-1 ${INPUT_CLS} font-mono font-bold text-sm tabular-nums`}
           />
         </div>
         <div>
-          <label className="text-[10px] font-bold uppercase text-[#8C7F75]">Курс RUB (₩ за 1 ₽)</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Курс RUB (₩ за 1 ₽)</label>
           <input
             type="number"
             step={0.1}
@@ -1057,11 +1349,11 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
                 rates: { ...prev.rates, rubKrw: Number(e.target.value) || 14.2 },
               }))
             }
-            className="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] font-mono font-bold text-sm"
+            className={`w-full mt-1 ${INPUT_CLS} font-mono font-bold text-sm tabular-nums`}
           />
         </div>
         <div>
-          <label className="text-[10px] font-bold uppercase text-[#8C7F75]">Тариф авиакарго ($ USD / кг)</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Тариф карго ($ / кг)</label>
           <input
             type="number"
             step={0.5}
@@ -1072,71 +1364,74 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
                 rates: { ...prev.rates, cargoUsdPerKg: Number(e.target.value) || 6.5 },
               }))
             }
-            className="w-full mt-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] font-mono font-bold text-sm"
+            className={`w-full mt-1 ${INPUT_CLS} font-mono font-bold text-sm tabular-nums`}
           />
         </div>
       </div>
 
       {/* Excel Templates Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {[
           {
             mode: 'wholesale' as const,
             show: true,
-            tag: 'ГЛАВНЫЙ ИНСТРУМЕНТ ОПТОВИКОВ',
+            tag: 'Оптовый канал',
             title: 'Оптовый бланк-прайс с формулами заказа (.xlsx)',
-            desc: 'Клиент вписывает штуки в жёлтую колонку «ВАШ ЗАКАЗ» — Excel сам считает сумму в ₩, $ USD, вес брутто и цену авиакарго!',
-            btn: 'Скачать Оптовый Прайс .xlsx',
-            color: 'bg-[#161210] text-white',
+            desc: 'Клиент вписывает количество в жёлтую колонку — сумма в ₩, USD, вес брутто и ориентир карго пересчитываются автоматически.',
+            btn: 'Скачать Прайс .xlsx',
+            cls: 'bg-slate-900 hover:bg-slate-800 text-white',
           },
           {
             mode: 'cargo' as const,
             show: true,
-            tag: 'ТАМОЖНЯ И КАРГО',
+            tag: 'Логистика и таможня',
             title: 'Packing List & Инвойс по коробкам (.xlsx)',
-            desc: 'Коды ТН ВЭД 3304.99, разбивка Box #1..N, вес нетто/брутто и сумма в USD для сдачи груза карго-компании.',
-            btn: 'Скачать Packing List .xlsx',
-            color: 'bg-emerald-800 text-white',
+            desc: 'Коды ТН ВЭД 3304.99, разбивка по местам, вес нетто/брутто и сумма в USD для сдачи груза карго-компании.',
+            btn: 'Скачать Packing List',
+            cls: 'bg-emerald-700 hover:bg-emerald-800 text-white',
           },
           {
             mode: 'stock' as const,
             show: true,
-            tag: 'СКЛАД И РЕВИЗИЯ',
+            tag: 'Склад и ревизия',
             title: 'Ведомость остатков, ячеек и сроков EXP (.xlsx)',
-            desc: 'Полная инвентаризационная карта склада Кванджу с подсветкой истекающих партий и минимальных остатков.',
-            btn: 'Скачать Остатки Склада .xlsx',
-            color: 'bg-[#A6784D] text-white',
+            desc: 'Инвентаризационная карта склада с подсветкой истекающих партий и товаров ниже минимального порога.',
+            btn: 'Скачать Остатки',
+            cls: 'bg-amber-600 hover:bg-amber-700 text-white',
           },
           {
             mode: 'full' as const,
             show: perms.canExportFullExcel,
-            tag: 'ПОЛНЫЙ АРХИВ ДИРЕКТОРА (6 ЛИСТОВ)',
-            title: 'Единая книга управления MK ERP (6 листов .xlsx)',
-            desc: 'Прайс, Склад, Карго, Отчёт P&L с маржой, Акт сверки долгов CRM и Зарплатная ведомость HRM в одном файле.',
-            btn: '⚡ Скачать полную книгу (6 листов)',
-            color: 'bg-sky-800 text-white',
+            tag: 'Полный архив (6 листов)',
+            title: 'Единая книга управления MK ERP (.xlsx)',
+            desc: 'Прайс, Склад, Карго, P&L с маржой, Акт сверки долгов CRM и Зарплатная ведомость HRM в одном файле.',
+            btn: 'Скачать 6 листов .xlsx',
+            cls: 'bg-sky-700 hover:bg-sky-800 text-white',
           },
         ]
           .filter((x) => x.show)
           .map((card) => (
             <div
               key={card.mode}
-              className="bg-white rounded-2xl border border-[#E6DDD3] p-5 flex flex-col justify-between gap-3"
+              className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-3 shadow-sm"
             >
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#A6784D]">{card.tag}</div>
-                <h4 className="font-bold text-sm sm:text-base mt-1">{card.title}</h4>
-                <p className="text-xs text-[#5E534B] mt-1 leading-relaxed">{card.desc}</p>
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>{card.tag}</span>
+                </div>
+                <h4 className="font-bold text-sm text-slate-900 mt-1">{card.title}</h4>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{card.desc}</p>
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#EFE8DF]">
-                <span className="text-[11px] text-[#8C7F75]">OpenXML .xlsx · Живые формулы</span>
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                <span className="text-[11px] text-slate-400">OpenXML .xlsx · Живые формулы</span>
                 <button
                   type="button"
                   onClick={() => {
                     exportErpExcel(card.mode, state, undefined, !perms.canSeeCostAndProfit);
-                    notify(`${card.btn} готов!`);
+                    notify(`${card.btn} сформирован.`);
                   }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${card.color}`}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${card.cls}`}
                 >
                   {card.btn}
                 </button>
@@ -1145,16 +1440,18 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
           ))}
       </div>
 
-      {/* Production Lock, Cloud Key & Backup Controls (Owner Only) */}
+      {/* Production Lock, Cloud Key & Backup Controls */}
       {perms.canManageSettingsAndStaff && (
-        <div className="bg-white rounded-2xl border border-[#E6DDD3] p-5 space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-5 h-5 text-emerald-700" />
+              <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 text-emerald-700" />
+              </div>
               <div>
-                <div className="font-bold text-sm">Боевой режим и Облачная синхронизация SQLite (ПК ↔ Смартфоны)</div>
-                <div className="text-xs text-[#5E534B]">
-                  При включении «Боевого режима» с экрана входа скрываются демо-подсказки PIN-кодов.
+                <div className="font-bold text-sm text-slate-900">Боевой режим и облачная синхронизация SQLite</div>
+                <div className="text-xs text-slate-500">
+                  При включении боевого режима с экрана входа скрываются демо-подсказки PIN-кодов.
                 </div>
               </div>
             </div>
@@ -1168,54 +1465,50 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
                     ...prev,
                     settings: { ...prev.settings, productionMode: nextMode },
                   }),
-                  nextMode ? 'Включён Боевой режим (строгий PIN)' : 'Включён Демо-режим презентации'
+                  nextMode ? 'Включён Боевой режим' : 'Включён Демо-режим'
                 );
-                notify(
-                  nextMode
-                    ? 'Боевой режим активирован! Демо-подсказки PIN скрыты.'
-                    : 'Демо-режим включён (доступен быстрый показ ролей).'
-                );
+                notify(nextMode ? 'Боевой режим активирован.' : 'Демо-режим активирован.');
               }}
-              className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer ${
                 state.settings.productionMode
                   ? 'bg-emerald-700 text-white'
-                  : 'bg-[#FAF7F2] border border-[#D8CBBF] text-[#161210]'
+                  : 'bg-slate-100 border border-slate-300 text-slate-800 hover:bg-slate-200'
               }`}
             >
-              {state.settings.productionMode ? '🔒 Боевой режим: ВКЛЮЧЕН' : 'Переключить в Боевой режим'}
+              {state.settings.productionMode ? 'Боевой режим: ВКЛ' : 'Включить боевой режим'}
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-[#EFE8DF]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
             <div className="flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-[#A6784D] shrink-0" />
+              <KeyRound className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 type="password"
                 value={newCloudKey}
                 onChange={(e) => setNewCloudKey(e.target.value)}
-                placeholder="Новый секретный ключ синхронизации склада"
-                className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DDD3] text-xs"
+                placeholder="Новый ключ синхронизации склада"
+                className={`flex-1 ${INPUT_CLS}`}
               />
               <button
                 type="button"
                 onClick={async () => {
                   if (newCloudKey.trim().length < 4) {
-                    notify('Минимум 4 символа для ключа синхронизации.');
+                    notify('Минимум 4 символа.');
                     return;
                   }
                   const ok = await changeCloudErpKey(getSavedErpKey(), newCloudKey.trim(), adminJwt);
                   if (ok) {
                     setNewCloudKey('');
-                    notify('Ключ облачной синхронизации SQLite обновлён!');
+                    notify('Ключ облачной синхронизации обновлён.');
                   } else {
                     setSavedErpKey(newCloudKey.trim());
                     setNewCloudKey('');
-                    notify('Ключ сохранён на этом устройстве!');
+                    notify('Ключ сохранён локально.');
                   }
                 }}
-                className="px-3.5 py-2 rounded-xl bg-[#161210] text-white text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shrink-0"
               >
-                Сменить ключ
+                Сменить
               </button>
             </div>
 
@@ -1223,22 +1516,22 @@ export const ErpExcelAndMigrationView: React.FC<SubViewProps> = ({
               <button
                 type="button"
                 onClick={handleJsonBackupDownload}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#D8CBBF] text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Бэкап .json</span>
               </button>
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#D8CBBF] text-xs font-bold cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
-                <span>Восстановить .json</span>
+                <span>Восстановить</span>
                 <input type="file" accept=".json" onChange={handleJsonRestore} className="hidden" />
               </label>
               <button
                 type="button"
                 onClick={onResetDemo}
-                className="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
+                className="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer"
               >
-                Сброс демо-данных
+                Сброс демо
               </button>
             </div>
           </div>

@@ -199,6 +199,7 @@ export async function syncFullStorefrontCatalogIntoErp(
         title,
         brand,
         category,
+        warehouse: 'Кванджу · Основной',
         shelfLocation: `${rackLetter}-${rackNum}`,
         unit: /набор|set/i.test(title) ? 'набор' : 'шт',
         weightGrams: estimateWeightGramsFromTitle(title, category),
@@ -210,6 +211,7 @@ export async function syncFullStorefrontCatalogIntoErp(
         minStock: 5,
         expDate: '2028-09-30',
         batchCode: `BC-${new Date().getFullYear()}`,
+        country: rawCode.startsWith('880') ? 'Южная Корея' : undefined,
         photoUrl,
         isSample: /пробник|саше|sample|mini/i.test(title),
       };
@@ -299,6 +301,7 @@ export function importProductsFromSpreadsheetText(
         title,
         brand,
         category: 'Импорт Excel',
+        warehouse: 'Кванджу · Основной',
         shelfLocation,
         unit: /set|набор/i.test(title) ? 'набор' : 'шт',
         weightGrams: weightGrams || 240,
@@ -310,6 +313,7 @@ export function importProductsFromSpreadsheetText(
         minStock: 5,
         expDate,
         batchCode: 'XLS-IMP',
+        country: sku.startsWith('880') ? 'Южная Корея' : undefined,
       };
       nextList.push(created);
       bySku.set(sku.toLowerCase(), created);

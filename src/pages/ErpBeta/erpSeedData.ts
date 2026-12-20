@@ -21,7 +21,7 @@ export const ROLE_PERMISSIONS: Record<ErpRole, RolePermissions> = {
   owner: {
     label: 'Владелец / Директор',
     shortLabel: 'Директор',
-    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+    badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
     description: 'Полный доступ: себестоимость, P&L, касса, склад, ЗП всей команды, роли и импорт базы',
     canSeeCostAndProfit: true,
     canManageStockAndReception: true,
@@ -37,8 +37,8 @@ export const ROLE_PERMISSIONS: Record<ErpRole, RolePermissions> = {
   warehouse: {
     label: 'Кладовщик / ТСД Склад',
     shortLabel: 'Кладовщик',
-    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-    description: 'Работа с телефона: сканер штрихкодов, приёмка, сборка коробок карго, ревизия полок и свои смены (себестоимость и чужие ЗП скрыты)',
+    badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    description: 'Сканер штрихкодов, приёмка, сборка коробок карго, ревизия полок и свои смены (закупка скрыта)',
     canSeeCostAndProfit: false,
     canManageStockAndReception: true,
     canPackOrders: true,
@@ -53,8 +53,8 @@ export const ROLE_PERMISSIONS: Record<ErpRole, RolePermissions> = {
   sales: {
     label: 'Менеджер продаж (TG/WA/IG)',
     shortLabel: 'Продажи',
-    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
-    description: 'Оформление розничных и оптовых заказов, инвойсы в WhatsApp/Telegram, оптовый прайс .xlsx, клиенты и личный % KPI (закупочные цены скрыты)',
+    badgeColor: 'bg-sky-50 text-sky-800 border-sky-200',
+    description: 'POS и оптовые заказы, инвойсы в WhatsApp/Telegram, оптовый прайс .xlsx, клиенты и личный KPI',
     canSeeCostAndProfit: false,
     canManageStockAndReception: false,
     canPackOrders: false,
@@ -69,8 +69,8 @@ export const ROLE_PERMISSIONS: Record<ErpRole, RolePermissions> = {
   accountant: {
     label: 'Бухгалтер / Финансист',
     shortLabel: 'Финансы',
-    badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
-    description: 'Касса и банки (Hana Bank / USDT / Наличные), взаиморасчёты и долги, ведомость ЗП, отчёт P&L и выгрузки Excel',
+    badgeColor: 'bg-violet-50 text-violet-800 border-violet-200',
+    description: 'Касса и банки (Hana Bank / USDT / Наличные), долги, ведомость ЗП, отчёт P&L и выгрузки Excel',
     canSeeCostAndProfit: true,
     canManageStockAndReception: false,
     canPackOrders: false,
@@ -107,19 +107,45 @@ export interface ErpProduct {
   title: string;
   brand: string;
   category: string;
+  warehouse: string;
   shelfLocation: string; // e.g. "A-01", "B-03"
   unit: 'шт' | 'набор' | 'уп';
   weightGrams: number;
   costKrw: number;
-  smallWholesaleKrw: number; // Мелкий опт (от 500 000 ₩)
-  wholesaleKrw: number; // Крупный опт (от 2 000 000 ₩)
+  smallWholesaleKrw: number;
+  wholesaleKrw: number;
   retailKrw: number;
   stock: number;
+  reservedQty?: number;
   minStock: number;
   expDate: string; // YYYY-MM-DD
   batchCode: string;
+  country?: string;
+  lastSupplier?: string;
+  lastReceivedDate?: string;
+  description?: string;
   photoUrl?: string;
   isSample?: boolean;
+}
+
+export type StockMovementType = 'reception' | 'sale' | 'writeoff' | 'audit' | 'storno' | 'initial';
+
+export interface ErpStockMovement {
+  id: string;
+  timestamp: string; // YYYY-MM-DD HH:mm
+  type: StockMovementType;
+  docNumber: string;
+  productId: string;
+  sku: string;
+  title: string;
+  deltaQty: number;
+  balanceAfter: number;
+  unitCostKrw: number;
+  unitPriceKrw?: number;
+  counterparty: string;
+  operator: string;
+  warehouse: string;
+  note?: string;
 }
 
 export interface ErpSupplier {
@@ -128,7 +154,7 @@ export interface ErpSupplier {
   contact: string;
   phone: string;
   city: string;
-  ourDebtKrw: number; // сколько мы должны поставщику
+  ourDebtKrw: number;
   totalPurchasedKrw: number;
 }
 
@@ -137,7 +163,8 @@ export interface ErpReceptionLine {
   sku: string;
   title: string;
   qty: number;
-  costKrw: number; // цена в вонах с учётом курса
+  expectedQty?: number;
+  costKrw: number;
   prevCostKrw: number;
   expDate: string;
   batchCode: string;
@@ -235,7 +262,7 @@ export interface ErpCounterparty {
   type: 'VIP Опт' | 'Мелкий опт' | 'Розница';
   creditLimitKrw: number;
   totalOrdersKrw: number;
-  debtKrw: number; // положительный = клиент должен нам
+  debtKrw: number;
   notes: string;
 }
 
@@ -275,11 +302,11 @@ export interface ErpEmployee {
   role: ErpRole;
   jobTitle: string;
   department: 'Продажи' | 'Склад Кванджу' | 'Упаковка карго' | 'Управление и Финансы';
-  pin: string; // 4-digit PIN for instant mobile/tablet login
+  pin: string;
   phone: string;
   bankInfo: string;
   shiftsWorked: number;
-  shiftRateKrw: number; // ставка за смену (0 если чистый оклад)
+  shiftRateKrw: number;
   baseSalaryKrw: number;
   commissionPct: number;
   ratePerBoxKrw: number;
@@ -313,13 +340,16 @@ export interface ErpSettings {
   phone: string;
   telegram: string;
   instagram: string;
-  productionMode: boolean; // если true — скрывает демо-подсказки PIN на экране входа
+  productionMode: boolean;
   cloudSyncEnabled: boolean;
+  autoSyncedCatalog?: boolean;
 }
 
 export interface ErpSandboxState {
   schemaVersion: number;
+  warehouses: string[];
   products: ErpProduct[];
+  stockMovements: ErpStockMovement[];
   suppliers: ErpSupplier[];
   receptions: ErpReceptionDoc[];
   sales: ErpSaleDoc[];
@@ -334,7 +364,8 @@ export interface ErpSandboxState {
 }
 
 export const INITIAL_ERP_STATE: ErpSandboxState = {
-  schemaVersion: 2,
+  schemaVersion: 3,
+  warehouses: ['Кванджу · Основной', 'Сеул · Транзит', 'Карантин / Брак'],
   rates: {
     usdKrw: 1380,
     rubKrw: 14.2,
@@ -350,6 +381,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
     instagram: '@muhabbat.kim.mk',
     productionMode: false,
     cloudSyncEnabled: true,
+    autoSyncedCatalog: false,
   },
   suppliers: [
     {
@@ -387,6 +419,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'O HUI Age Recovery 3pcs Special Set',
       brand: 'O HUI',
       category: 'Наборы',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'A-01',
       unit: 'набор',
       weightGrams: 1320,
@@ -398,6 +431,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 10,
       expDate: '2028-11-30',
       batchCode: 'LG-2611A',
+      country: 'Южная Корея',
+      lastSupplier: 'LG Household & Health Care',
+      lastReceivedDate: '2026-12-18',
     },
     {
       id: 'p2',
@@ -405,6 +441,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'TOM-TIT-TOT (TTT) S7 Repair Cream 100ml',
       brand: 'TOM-TIT-TOT',
       category: 'Крема',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'B-02',
       unit: 'шт',
       weightGrams: 260,
@@ -416,6 +453,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 15,
       expDate: '2028-08-15',
       batchCode: 'TTT-808',
+      country: 'Южная Корея',
+      lastSupplier: 'Derma & Aesthetic Hub Korea',
+      lastReceivedDate: '2026-12-12',
     },
     {
       id: 'p3',
@@ -423,6 +463,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'Sulwhasoo Concentrated Ginseng Renewing 2pcs Set',
       brand: 'Sulwhasoo',
       category: 'Наборы',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'A-02',
       unit: 'набор',
       weightGrams: 1080,
@@ -434,6 +475,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 8,
       expDate: '2028-05-20',
       batchCode: 'AP-520G',
+      country: 'Южная Корея',
+      lastSupplier: 'Amorepacific Official Wholesale',
+      lastReceivedDate: '2026-12-10',
     },
     {
       id: 'p4',
@@ -441,6 +485,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'The History of Whoo Cheongidan Pro-Radiance Special Set',
       brand: 'The History of Whoo',
       category: 'Наборы',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'A-03',
       unit: 'набор',
       weightGrams: 1450,
@@ -452,6 +497,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 8,
       expDate: '2027-04-10',
       batchCode: 'WH-0410',
+      country: 'Южная Корея',
+      lastSupplier: 'LG Household & Health Care',
+      lastReceivedDate: '2026-12-18',
     },
     {
       id: 'p5',
@@ -459,6 +507,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'Sulwhasoo Perfecting Lip Oil No.01 Amber',
       brand: 'Sulwhasoo',
       category: 'Помады и Бальзамы для губ',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'C-01',
       unit: 'шт',
       weightGrams: 85,
@@ -470,6 +519,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 10,
       expDate: '2027-01-25',
       batchCode: 'AP-LIP1',
+      country: 'Южная Корея',
+      lastSupplier: 'Amorepacific Official Wholesale',
+      lastReceivedDate: '2026-11-28',
     },
     {
       id: 'p6',
@@ -477,6 +529,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'TOM-TIT-TOT C5 Placenta Essence 145ml',
       brand: 'TOM-TIT-TOT',
       category: 'Эссенции и Эмульсии',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'B-03',
       unit: 'шт',
       weightGrams: 260,
@@ -488,6 +541,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 12,
       expDate: '2028-09-30',
       batchCode: 'TTT-930',
+      country: 'Южная Корея',
+      lastSupplier: 'Derma & Aesthetic Hub Korea',
+      lastReceivedDate: '2026-12-14',
     },
     {
       id: 'p7',
@@ -495,6 +551,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'SU:M37 Water-Full Timeless 3pcs Special Set',
       brand: 'SU:M37',
       category: 'Наборы',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'A-04',
       unit: 'набор',
       weightGrams: 1150,
@@ -506,6 +563,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 8,
       expDate: '2028-06-18',
       batchCode: 'SM-618',
+      country: 'Южная Корея',
+      lastSupplier: 'LG Household & Health Care',
+      lastReceivedDate: '2026-12-18',
     },
     {
       id: 'p8',
@@ -513,6 +573,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'HERA Black Cushion SPF34 PA++ (21N1 Vanilla + Refill)',
       brand: 'HERA',
       category: 'Пудры и Кушоны',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'C-04',
       unit: 'шт',
       weightGrams: 190,
@@ -524,6 +585,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 10,
       expDate: '2028-10-12',
       batchCode: 'HR-21N1',
+      country: 'Южная Корея',
+      lastSupplier: 'Amorepacific Official Wholesale',
+      lastReceivedDate: '2026-12-09',
     },
     {
       id: 'p9',
@@ -531,6 +595,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'Numbuzin No.5 Glutathione Vitamin Mask (5ea Box)',
       brand: 'Numbuzin',
       category: 'Маски',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'D-01',
       unit: 'уп',
       weightGrams: 200,
@@ -542,6 +607,9 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 25,
       expDate: '2028-12-01',
       batchCode: 'NBZ-505',
+      country: 'Южная Корея',
+      lastSupplier: 'Derma & Aesthetic Hub Korea',
+      lastReceivedDate: '2026-12-15',
     },
     {
       id: 'p10',
@@ -549,6 +617,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       title: 'Набор люкс-саше Whoo + Sulwhasoo (10 шт.)',
       brand: 'The History of Whoo',
       category: 'Пробники и миниатюры',
+      warehouse: 'Кванджу · Основной',
       shelfLocation: 'S-01',
       unit: 'уп',
       weightGrams: 45,
@@ -560,7 +629,76 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       minStock: 30,
       expDate: '2028-03-01',
       batchCode: 'SMP-01',
+      country: 'Южная Корея',
+      lastSupplier: 'LG Household & Health Care',
+      lastReceivedDate: '2026-12-18',
       isSample: true,
+    },
+  ],
+  stockMovements: [
+    {
+      id: 'mv1',
+      timestamp: '2026-12-18 11:20',
+      type: 'reception',
+      docNumber: 'ПР-2026-0148',
+      productId: 'p1',
+      sku: '8801051942019',
+      title: 'O HUI Age Recovery 3pcs Special Set',
+      deltaQty: 30,
+      balanceAfter: 54,
+      unitCostKrw: 48000,
+      counterparty: 'LG Household & Health Care',
+      operator: 'Ким Минсу',
+      warehouse: 'Кванджу · Основной',
+      note: 'Инвойс LG-INV-88412',
+    },
+    {
+      id: 'mv2',
+      timestamp: '2026-12-19 14:40',
+      type: 'sale',
+      docNumber: 'РЛ-2026-0892',
+      productId: 'p1',
+      sku: '8801051942019',
+      title: 'O HUI Age Recovery 3pcs Special Set',
+      deltaQty: -12,
+      balanceAfter: 42,
+      unitCostKrw: 48000,
+      unitPriceKrw: 64000,
+      counterparty: 'Айгерим · Опт Алматы',
+      operator: 'Алина Пак',
+      warehouse: 'Кванджу · Основной',
+    },
+    {
+      id: 'mv3',
+      timestamp: '2026-12-19 16:05',
+      type: 'writeoff',
+      docNumber: 'СП-2026-049',
+      productId: 'p5',
+      sku: '8801042911044',
+      title: 'Sulwhasoo Perfecting Lip Oil No.01 Amber',
+      deltaQty: -1,
+      balanceAfter: 5,
+      unitCostKrw: 21000,
+      counterparty: 'Списание (Бой)',
+      operator: 'Ким Минсу',
+      warehouse: 'Кванджу · Основной',
+      note: 'Замята внешняя коробка',
+    },
+    {
+      id: 'mv4',
+      timestamp: '2026-12-20 10:15',
+      type: 'sale',
+      docNumber: 'РЛ-2026-0893',
+      productId: 'p7',
+      sku: '8801051440225',
+      title: 'SU:M37 Water-Full Timeless 3pcs Special Set',
+      deltaQty: -10,
+      balanceAfter: 19,
+      unitCostKrw: 52000,
+      unitPriceKrw: 69000,
+      counterparty: 'Дилноза · Бутик Ташкент',
+      operator: 'Алина Пак',
+      warehouse: 'Кванджу · Основной',
     },
   ],
   receptions: [
@@ -571,7 +709,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
       supplierId: 'sup1',
       supplierName: 'LG Household & Health Care (Whoo / O HUI / SU:M37)',
       invoiceRef: 'LG-INV-88412',
-      warehouse: 'Кванджу · Основной склад',
+      warehouse: 'Кванджу · Основной',
       currency: 'KRW',
       fxRate: 1,
       logisticsKrw: 45000,
@@ -587,6 +725,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
           sku: '8801051942019',
           title: 'O HUI Age Recovery 3pcs Special Set',
           qty: 30,
+          expectedQty: 30,
           costKrw: 48000,
           prevCostKrw: 47500,
           expDate: '2028-11-30',
@@ -598,6 +737,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
           sku: '8801051703115',
           title: 'The History of Whoo Cheongidan Pro-Radiance Special Set',
           qty: 20,
+          expectedQty: 20,
           costKrw: 84000,
           prevCostKrw: 84000,
           expDate: '2028-10-15',
@@ -609,6 +749,7 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
           sku: '8801051440225',
           title: 'SU:M37 Water-Full Timeless 3pcs Special Set',
           qty: 25,
+          expectedQty: 25,
           costKrw: 52000,
           prevCostKrw: 52000,
           expDate: '2028-06-18',
@@ -619,6 +760,60 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
     },
   ],
   sales: [
+    {
+      id: 's0',
+      docNumber: 'РЛ-2026-0889',
+      date: '2026-12-15',
+      clientId: 'c3',
+      clientName: 'Марина · Сеть студий Москва',
+      clientPhone: '+7 926 710 3911',
+      clientCity: 'Москва, Россия',
+      channel: 'Telegram',
+      priceTier: 'wholesale',
+      discountKrw: 50000,
+      totalKrw: 2890000,
+      costTotalKrw: 2140000,
+      paidKrw: 1740000,
+      paymentAccount: 'Перевод РФ / КЗ / УЗ',
+      grossWeightKg: 31.4,
+      boxesCount: 2,
+      cargoCarrier: 'MK Air Cargo (ICN → Москва)',
+      trackingCode: 'MOW-8812-MK',
+      fulfillmentStatus: 'shipped',
+      packerId: 'e4',
+      managerId: 'e1',
+      status: 'posted',
+      note: 'Остаток 1 150 000 ₩ после прохождения таможни',
+      lines: [
+        {
+          productId: 'p3',
+          sku: '8801042581094',
+          title: 'Sulwhasoo Concentrated Ginseng Renewing 2pcs Set',
+          qty: 10,
+          unitPriceKrw: 158000,
+          unitCostKrw: 128000,
+          weightGrams: 1080,
+        },
+        {
+          productId: 'p2',
+          sku: '8809643018128',
+          title: 'TOM-TIT-TOT (TTT) S7 Repair Cream 100ml',
+          qty: 20,
+          unitPriceKrw: 41000,
+          unitCostKrw: 29000,
+          weightGrams: 260,
+        },
+        {
+          productId: 'p6',
+          sku: '8809643055017',
+          title: 'TOM-TIT-TOT C5 Placenta Essence 145ml',
+          qty: 15,
+          unitPriceKrw: 34000,
+          unitCostKrw: 23500,
+          weightGrams: 260,
+        },
+      ],
+    },
     {
       id: 's1',
       docNumber: 'РЛ-2026-0892',
@@ -826,6 +1021,18 @@ export const INITIAL_ERP_STATE: ErpSandboxState = {
   ],
   cashTransactions: [
     {
+      id: 'tx0',
+      date: '2026-12-15',
+      type: 'in',
+      category: 'Оплата заказа',
+      account: 'Перевод РФ / КЗ / УЗ',
+      amountKrw: 1740000,
+      counterpartyName: 'Марина · Сеть студий Москва',
+      docRef: 'РЛ-2026-0889',
+      createdBy: 'Алина Пак',
+      note: 'Предоплата за поставку Москва',
+    },
+    {
       id: 'tx1',
       date: '2026-12-18',
       type: 'out',
@@ -1010,7 +1217,11 @@ export function upgradeErpState(raw: any): ErpSandboxState {
     return INITIAL_ERP_STATE;
   }
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
+    warehouses:
+      Array.isArray(raw.warehouses) && raw.warehouses.length > 0
+        ? raw.warehouses
+        : INITIAL_ERP_STATE.warehouses,
     rates: { ...INITIAL_ERP_STATE.rates, ...(raw.rates || {}) },
     settings: { ...INITIAL_ERP_STATE.settings, ...(raw.settings || {}) },
     suppliers: Array.isArray(raw.suppliers) && raw.suppliers.length > 0 ? raw.suppliers : INITIAL_ERP_STATE.suppliers,
@@ -1020,6 +1231,7 @@ export function upgradeErpState(raw: any): ErpSandboxState {
       title: String(p.title || 'Товар'),
       brand: String(p.brand || 'K-Beauty'),
       category: String(p.category || 'Каталог'),
+      warehouse: String(p.warehouse || 'Кванджу · Основной'),
       shelfLocation: String(p.shelfLocation || `A-0${(idx % 9) + 1}`),
       unit: p.unit || 'шт',
       weightGrams: Number(p.weightGrams) || 220,
@@ -1030,12 +1242,18 @@ export function upgradeErpState(raw: any): ErpSandboxState {
       wholesaleKrw: Number(p.wholesaleKrw) || 0,
       retailKrw: Number(p.retailKrw) || 0,
       stock: Number(p.stock) || 0,
+      reservedQty: Number(p.reservedQty) || 0,
       minStock: Number(p.minStock) || 5,
       expDate: String(p.expDate || '2028-06-30'),
       batchCode: String(p.batchCode || 'KR-2026'),
+      country: p.country || (String(p.sku || '').startsWith('880') ? 'Южная Корея' : undefined),
+      lastSupplier: p.lastSupplier,
+      lastReceivedDate: p.lastReceivedDate,
+      description: p.description,
       photoUrl: p.photoUrl,
       isSample: Boolean(p.isSample),
     })),
+    stockMovements: Array.isArray(raw.stockMovements) ? raw.stockMovements : INITIAL_ERP_STATE.stockMovements,
     receptions: Array.isArray(raw.receptions) ? raw.receptions : INITIAL_ERP_STATE.receptions,
     sales: Array.isArray(raw.sales) ? raw.sales : INITIAL_ERP_STATE.sales,
     writeOffs: Array.isArray(raw.writeOffs) ? raw.writeOffs : INITIAL_ERP_STATE.writeOffs,
