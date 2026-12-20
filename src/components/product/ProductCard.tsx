@@ -287,13 +287,13 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
         {onAddToCart && (
           inCartCount > 0 && onUpdateQuantity ? (
             <div
-              className="shrink-0 h-8 sm:h-8.5 rounded-full bg-gold text-white flex items-center gap-0.5 px-1 shadow-xs"
+              className="shrink-0 h-8 sm:h-9 rounded-full bg-gold text-white flex items-center gap-0.5 px-1 shadow-sm"
               aria-label="Количество в корзине"
             >
               <button
                 type="button"
                 onClick={() => onUpdateQuantity(product.id, inCartCount - 1)}
-                className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
                 aria-label="Уменьшить количество"
               >
                 <Minus className="w-3 h-3 stroke-[2.5]" />
@@ -304,7 +304,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => onUpdateQuantity(product.id, inCartCount + 1)}
-                className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
                 aria-label="Увеличить количество"
               >
                 <Plus className="w-3 h-3 stroke-[2.5]" />
@@ -314,12 +314,13 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
             <button
               type="button"
               onClick={() => onAddToCart(product)}
-              className={`shrink-0 h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer ${
+              className={`shrink-0 h-8 sm:h-9 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer ${
                 inCartCount > 0
-                  ? 'bg-gold text-white shadow-xs'
-                  : 'bg-[#161210] hover:bg-gold text-[#FAF7F2]'
+                  ? 'min-w-[2rem] px-2.5 sm:px-3.5 bg-gold text-white'
+                  : 'w-8 sm:w-auto sm:px-3.5 bg-[#161210] hover:bg-gold text-[#FAF7F2]'
               }`}
               title="Добавить в корзину"
+              aria-label="Добавить в корзину"
             >
               {inCartCount > 0 ? (
                 <>
@@ -328,7 +329,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <ShoppingBag className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="hidden sm:inline">В корзину</span>
                 </>
               )}
