@@ -100,7 +100,7 @@ export const GlobalSearchBar: React.FC<GlobalSearchBarProps> = ({
           placeholder="Поиск косметики, бренда, состава (SPF, Коллаген, Medi-Peel)..."
           className="w-full h-12 sm:h-13 lg:h-14 pl-12 lg:pl-14 pr-11 lg:pr-12 bg-[#FAF8F5] hover:bg-[#F7F4EF] focus:bg-white text-sm sm:text-base lg:text-base text-[#1A1917] rounded-2xl border border-[#ECE8E1] hover:border-[#B89254]/60 focus:border-[#B89254] focus:ring-4 focus:ring-[#B89254]/10 shadow-xs outline-none transition-all placeholder:text-[#8A8680] placeholder:text-xs sm:placeholder:text-sm lg:placeholder:text-sm font-medium"
         />
-        <Search className="w-5 h-5 lg:w-5.5 lg:h-5.5 text-[#B89254] absolute left-4 lg:left-4.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-5 h-5 text-[#B89254] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         {query && (
           <button
             onClick={() => setQuery('')}

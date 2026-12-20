@@ -108,7 +108,7 @@ const StorefrontLayout: React.FC = () => {
           role="status"
           aria-live="polite"
           className={`fixed left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-40 bg-[#191A15]/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-gold/30 p-3 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200 ${
-            location.pathname.startsWith('/product/') ? 'bottom-36 lg:bottom-20' : 'bottom-20'
+            location.pathname.startsWith('/product/') ? 'bottom-24 lg:bottom-20' : 'bottom-4 lg:bottom-20'
           }`}
         >
           <img
@@ -145,14 +145,12 @@ const StorefrontLayout: React.FC = () => {
         </div>
       )}
 
-      {/* Floating Quick Cart Action Button (visible when cart has items) */}
+      {/* Floating Quick Cart Action Button (desktop only — mobile already has sticky header cart) */}
       {cartCount > 0 && (
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className={`fixed right-6 z-40 bg-[#191A15] hover:bg-kraft text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 transition-all transform hover:scale-105 border border-white/20 animate-in fade-in slide-in-from-bottom-4 cursor-pointer ${
-            location.pathname.startsWith('/product/') ? 'bottom-20 lg:bottom-6' : 'bottom-6'
-          }`}
+          className="hidden lg:flex fixed right-6 bottom-6 z-40 bg-[#191A15] hover:bg-kraft text-white px-4 py-3 rounded-full shadow-2xl items-center gap-2.5 transition-all transform hover:scale-105 border border-white/20 animate-in fade-in slide-in-from-bottom-4 cursor-pointer"
           aria-label="Корзина"
         >
           <div className="relative">
@@ -161,7 +159,7 @@ const StorefrontLayout: React.FC = () => {
               {cartCount}
             </span>
           </div>
-          <span className="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Корзина</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Корзина</span>
         </button>
       )}
     </div>

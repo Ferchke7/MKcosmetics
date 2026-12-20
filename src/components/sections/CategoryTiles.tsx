@@ -42,7 +42,7 @@ export const CategoryTiles: React.FC<CategoryTilesProps> = ({ categories }) => {
               to={`/catalog/${c.slug}`}
               className="group shrink-0 w-[84px] sm:w-auto flex flex-col items-center text-center sm:p-4 sm:rounded-card sm:bg-white sm:border sm:border-line/80 sm:hover:border-gold sm:hover:shadow-soft transition-all duration-300 cursor-pointer active:scale-95 touch-manipulation select-none"
             >
-              <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full p-0.5 ring-2 ring-gold/35 group-hover:ring-gold bg-white mb-2 sm:mb-3 shrink-0 flex items-center justify-center overflow-hidden shadow-2xs transition-all">
+              <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full p-0.5 ring-2 ring-gold/35 group-hover:ring-gold bg-white mb-2 sm:mb-3 shrink-0 flex items-center justify-center overflow-hidden shadow-sm transition-all">
                 {c.photo ? (
                   <img
                     src={c.photo}

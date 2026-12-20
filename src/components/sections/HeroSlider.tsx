@@ -96,7 +96,7 @@ export const HeroSlider: React.FC = () => {
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="w-full min-h-[410px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden"
+          className="w-full min-h-[360px] sm:min-h-[430px] lg:min-h-[490px] flex items-end sm:items-center py-6 sm:py-12 px-5 sm:px-12 lg:px-16 relative overflow-hidden"
         >
           {/* Full-Bleed Editorial Photo — clean top framing on mobile, right-aligned on desktop */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -140,7 +140,7 @@ export const HeroSlider: React.FC = () => {
                 href="https://t.me/mkcosmetkor"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 h-10 sm:h-12 px-4 sm:px-6 rounded-full bg-white/90 hover:bg-white border border-line text-ink text-xs sm:text-sm font-bold transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 h-10 sm:h-12 px-4 sm:px-6 rounded-full bg-white/90 hover:bg-white border border-line text-ink text-xs sm:text-sm font-bold transition-all shadow-sm"
               >
                 <TelegramSvg className="w-4 h-4 text-[#2AABEE] shrink-0" />
                 <span>Telegram</span>

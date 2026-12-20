@@ -242,9 +242,9 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
                     setShowSuggestions(false);
                     setActiveMenu(activeMenu === 'categories' ? null : 'categories');
                   }}
-                  className={`h-9 sm:h-11 px-3.5 sm:px-4.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+                  className={`h-9 sm:h-11 px-3.5 sm:px-4 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                     activeMenu === 'categories'
-                      ? 'bg-gold text-white shadow-xs'
+                      ? 'bg-gold text-white shadow-sm'
                       : 'bg-white hover:bg-[#F2EDE4] active:bg-[#ECE6DA] text-ink border border-[#E0DBD1]'
                   }`}
                 >
@@ -300,9 +300,9 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
                     setShowSuggestions(false);
                     setActiveMenu(activeMenu === 'brands' ? null : 'brands');
                   }}
-                  className={`h-9 sm:h-11 px-3.5 sm:px-4.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+                  className={`h-9 sm:h-11 px-3.5 sm:px-4 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                     activeMenu === 'brands'
-                      ? 'bg-gold text-white shadow-xs'
+                      ? 'bg-gold text-white shadow-sm'
                       : 'bg-white hover:bg-[#F2EDE4] active:bg-[#ECE6DA] text-ink border border-[#E0DBD1]'
                   }`}
                 >
@@ -395,7 +395,7 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
             <div className="flex-1 w-full">
               <form onSubmit={handleSearchSubmit} className="relative w-full flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8A8680] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#8A8680] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -408,7 +408,7 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
                       setShowSuggestions(true);
                     }}
                     placeholder="Поиск косметики по названию, бренду..."
-                    className="w-full h-10 sm:h-11 pl-10 sm:pl-11 pr-10 rounded-2xl bg-white hover:bg-[#FAF8F5] focus:bg-white border border-[#E0DBD1] focus:border-gold text-xs sm:text-sm text-ink placeholder-[#8A8680] focus:outline-none transition-all shadow-xs"
+                    className="w-full h-10 sm:h-11 pl-10 sm:pl-11 pr-10 rounded-2xl bg-white hover:bg-[#FAF8F5] focus:bg-white border border-[#E0DBD1] focus:border-gold text-xs sm:text-sm text-ink placeholder-[#8A8680] focus:outline-none transition-all shadow-sm"
                   />
                   {searchQuery && (
                     <button
@@ -480,13 +480,13 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
                           onClick={() => handleSelectProduct(p.slug)}
                           className="p-2.5 sm:p-3 flex items-center gap-3 bg-[#FAF8F5] hover:bg-[#F4EFE6] active:bg-[#ECE5D8] border border-[#EAE4D8] hover:border-[#B89254]/50 rounded-xl transition-all text-left group cursor-pointer"
                         >
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white overflow-hidden shrink-0 border border-[#E8E2D5] p-1 flex items-center justify-center">
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#F5F2EE] overflow-hidden shrink-0 border border-[#E8E2D5] flex items-center justify-center">
                             <img
                               src={photoUrl}
                               alt={p.title}
                               loading="lazy"
                               decoding="async"
-                              className="w-full h-full object-contain transition-transform group-hover:scale-105"
+                              className="w-full h-full object-cover transition-transform group-hover:scale-105"
                               onError={(e) => {
                                 (e.target as HTMLImageElement).src = '/logo.png';
                               }}
@@ -600,7 +600,7 @@ export const CatalogBar: React.FC<CatalogBarProps> = ({ categories, brands }) =>
                           key={b.slug}
                           type="button"
                           onClick={() => handleSelectBrand(b.name)}
-                          className="px-3.5 py-1.5 bg-[#FAF8F5] hover:bg-gold hover:text-white border border-[#E0DBD1] text-xs font-semibold text-ink rounded-full transition-all active:scale-95 cursor-pointer shadow-2xs"
+                          className="px-3.5 py-1.5 bg-[#FAF8F5] hover:bg-gold hover:text-white border border-[#E0DBD1] text-xs font-semibold text-ink rounded-full transition-all active:scale-95 cursor-pointer shadow-sm"
                         >
                           {b.name}
                         </button>

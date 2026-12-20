@@ -227,7 +227,7 @@ export const CatalogPage: React.FC = () => {
       />
       {/* Top Breadcrumb & Title */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
           <nav className="flex items-center gap-1.5 text-xs text-ink/50 mb-3 tracking-wide">
             <Link to="/" className="hover:text-gold transition-colors">Главная</Link>
             <ChevronRight className="w-3.5 h-3.5 text-line" />
@@ -369,9 +369,9 @@ export const CatalogPage: React.FC = () => {
       </div>
 
       {/* Main Body */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8">
         {/* Controls Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-line">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-6 border-b border-line">
           {/* Mobile Filter Toggle */}
           <button
             onClick={() => setMobileFiltersOpen(true)}
@@ -483,7 +483,7 @@ export const CatalogPage: React.FC = () => {
           {/* Products Grid */}
           <div className="lg:col-span-3">
             {isLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <div
                     key={i}
@@ -515,7 +515,7 @@ export const CatalogPage: React.FC = () => {
             ) : (
               <>
                 <div
-                  className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 transition-opacity duration-200 ${
+                  className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5 transition-opacity duration-200 ${
                     isPlaceholderData ? 'opacity-60' : 'opacity-100'
                   }`}
                 >

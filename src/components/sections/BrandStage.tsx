@@ -34,10 +34,10 @@ export const BrandStage: React.FC<BrandStageProps> = ({
   const defaultDesc = description || `Эксклюзивная линейка средств бренда ${brand} напрямую из Южной Кореи. Проверенные формулы и оригинальное качество от ведущих лабораторий.`;
 
   return (
-    <section className="py-10 sm:py-16 bg-[#FCF9F5] border-b border-line/70">
+    <section className="py-7 sm:py-12 bg-[#FCF9F5] border-b border-line/60">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        {/* Clean Editorial Brand Header — No broken watermark or AI-slop paragraph */}
-        <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
+        {/* Clean Editorial Brand Header */}
+        <div className="flex items-baseline justify-between gap-4 mb-4 sm:mb-7">
           <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-ink leading-tight">
             {brand}
           </h2>
@@ -51,7 +51,7 @@ export const BrandStage: React.FC<BrandStageProps> = ({
         </div>
 
         {/* 4 Brand Goods Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-5">
           {products.slice(0, 4).map((p) => (
             <ProductCard
               key={p.id}

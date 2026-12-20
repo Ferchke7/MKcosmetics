@@ -37,10 +37,10 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
   const displayProducts = products.slice(0, 4);
 
   return (
-    <section className="py-10 sm:py-14 bg-[#FCF9F5]">
+    <section className="py-7 sm:py-12 bg-[#FCF9F5] border-b border-line/60">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <header className="flex items-baseline justify-between gap-4 mb-5 sm:mb-8">
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">
+        <header className="flex items-baseline justify-between gap-4 mb-4 sm:mb-7">
+          <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-ink">
             {title}
           </h2>
           <Link
@@ -52,7 +52,7 @@ export const SpotlightRail: React.FC<SpotlightRailProps> = ({
           </Link>
         </header>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
           {displayProducts.map((product, idx) => (
             <ProductCard
               key={product.id}

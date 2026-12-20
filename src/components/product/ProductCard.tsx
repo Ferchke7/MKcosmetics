@@ -148,11 +148,11 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   return (
-    <div className="group flex flex-col justify-between bg-white rounded-[18px] sm:rounded-card border border-line/80 p-2 sm:p-3 transition-all duration-300 hover:shadow-soft-lg hover:border-gold/30">
+    <div className="group flex flex-col justify-between bg-white rounded-[16px] sm:rounded-card border border-line/80 p-2 sm:p-2.5 transition-all duration-300 hover:shadow-soft-lg hover:border-gold/40">
       <div>
-        {/* Photo Stage: Clean warm sand surface, no inner border */}
+        {/* Photo Stage: Edge-to-edge clean square frame (no ugly photo-inside-beige-box bars) */}
         <div
-          className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-[#F2E7DF]/55 mb-2.5 sm:mb-3 touch-pan-y select-none"
+          className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-[#F5F2EE] mb-2.5 touch-pan-y select-none"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleTouchStart}
@@ -161,21 +161,19 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
           <Link
             to={`/product/${product.slug}`}
             onClick={handleLinkClick}
-            className="block w-full h-full p-1.5 sm:p-2"
+            className="block w-full h-full"
           >
             {!imgLoaded && (
-              <div className="absolute inset-0 bg-[#F7F4EE] animate-pulse flex items-center justify-center">
-                <div className="w-7 h-7 rounded-full bg-gold/15" />
-              </div>
+              <div className="absolute inset-0 bg-[#F4F1EC] animate-pulse" />
             )}
             <img
               ref={imgRef}
               src={currentPhoto.src}
               srcSet={currentPhoto.srcSet}
-              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 240px"
+              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 260px"
               alt={displayTitle}
               width={600}
-              height={750}
+              height={600}
               loading={priority ? "eager" : "lazy"}
               // @ts-ignore
               fetchPriority={priority ? "high" : "auto"}
@@ -190,19 +188,19 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                   target.src = '/logo.png';
                 }
               }}
-              className={`w-full h-full object-contain transition-all duration-300 group-hover:scale-[1.03] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              className={`w-full h-full object-cover object-center transition-all duration-300 group-hover:scale-[1.03] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             />
           </Link>
 
           {/* Badges */}
-          <div className="absolute top-2 left-2 flex flex-col gap-1 items-start pointer-events-none">
+          <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-col gap-1 items-start pointer-events-none">
             {product.discountPct > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-sale text-white text-[10px] font-bold tracking-wider shadow-2xs">
+              <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-sale text-white text-[10px] font-bold leading-none tracking-tight shadow-sm">
                 -{product.discountPct}%
               </span>
             )}
             {product.isHit && (
-              <span className="px-2 py-0.5 rounded-full bg-gold text-white text-[10px] font-bold tracking-wider uppercase shadow-2xs">
+              <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-gold text-white text-[9px] sm:text-[10px] font-bold leading-none tracking-wider uppercase shadow-sm">
                 Хит
               </span>
             )}
@@ -214,18 +212,18 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
               type="button"
               onClick={() => onToggleFavorite(product.id)}
               aria-label={isFavorite ? 'Удалить из избранного' : 'В избранное'}
-              className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 z-10 ${
+              className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 z-10 ${
                 isFavorite
                   ? 'bg-sale text-white shadow-sm'
-                  : 'bg-white/90 backdrop-blur-sm text-ink hover:text-sale hover:bg-white shadow-2xs border border-line/40'
+                  : 'bg-white/95 text-ink hover:text-sale hover:bg-white shadow-sm border border-black/5'
               }`}
               title={isFavorite ? 'Удалить из избранного' : 'В избранное'}
             >
-              <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFavorite ? 'fill-current' : ''}`} />
             </button>
           )}
 
-          {/* Multi-photo Indicator Segments (clickable on mobile/desktop) */}
+          {/* Multi-photo Indicator Segments */}
           {hasMultiplePhotos && (
             <div className="absolute bottom-1.5 left-2 right-2 flex items-center gap-1 z-10">
               {photos.map((_, idx) => (
@@ -238,10 +236,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
                     setActiveIdx(idx);
                   }}
                   aria-label={`Фото ${idx + 1}`}
-                  className={`h-1 flex-1 rounded-full transition-all cursor-pointer ${
+                  className={`h-[3px] flex-1 rounded-full transition-all cursor-pointer ${
                     idx === activeIdx
-                      ? 'bg-gold shadow-2xs'
-                      : 'bg-ink/20 hover:bg-ink/40'
+                      ? 'bg-white shadow-sm'
+                      : 'bg-black/25 hover:bg-black/45'
                   }`}
                 />
               ))}
@@ -249,30 +247,23 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({
           )}
         </div>
 
-        {/* Brand & Category */}
-        <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted mb-1">
-          <span className="font-bold uppercase tracking-wider text-gold truncate">
+        {/* Brand */}
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-muted mb-1 px-0.5">
+          <span className="font-sans font-bold uppercase tracking-[0.06em] text-gold truncate">
             {product.brand}
           </span>
         </div>
 
-        {/* Title */}
-        <Link to={`/product/${product.slug}`} className="block">
-          <h3 className="font-medium text-[13px] sm:text-sm md:text-base text-ink line-clamp-2 leading-snug min-h-[2.25rem] sm:min-h-[2.5rem] group-hover:text-gold transition-colors">
+        {/* Title — crisp Manrope sans-serif instead of spindly serif */}
+        <Link to={`/product/${product.slug}`} className="block px-0.5">
+          <h3 className="font-sans font-semibold text-[12.5px] sm:text-[13.5px] text-ink line-clamp-2 leading-[1.35] min-h-[2.15rem] sm:min-h-[2.3rem] group-hover:text-gold transition-colors">
             {displayTitle}
           </h3>
         </Link>
-
-        {/* Excerpt (Desktop/Tablet only — keeps mobile 2-col cards crisp and aligned) */}
-        {product.excerpt && (
-          <p className="hidden sm:line-clamp-2 text-xs text-muted mt-1 leading-relaxed">
-            {product.excerpt}
-          </p>
-        )}
       </div>
 
       {/* Footer: Price & Add to Cart / Inline Stepper */}
-      <div className="mt-3 pt-2.5 border-t border-line/60 flex items-end justify-between gap-2">
+      <div className="mt-2.5 px-0.5 pt-2 border-t border-line/60 flex items-center justify-between gap-2">
         <div className="min-w-0 flex flex-col justify-end">
           {product.oldPriceKrw && product.oldPriceKrw > product.priceKrw && (
             <span className="text-[10px] sm:text-xs text-muted line-through font-normal leading-tight truncate">

@@ -181,7 +181,7 @@ export const Header: React.FC<HeaderProps> = ({
                 decoding="sync"
                 width={44}
                 height={44}
-                className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 object-contain rounded-full shadow-xs group-hover:scale-105 transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
+                className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 object-contain rounded-full shadow-sm group-hover:scale-105 transition-all duration-300 border border-line/60 bg-[#FAF8F5]"
               />
             </picture>
             <span className="hidden lg:inline-block ml-2.5 font-serif text-lg md:text-xl font-bold tracking-[0.08em] text-ink">
@@ -230,13 +230,13 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenCart}
-              className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-ink-deep hover:bg-kraft text-[#FCF9F5] text-xs font-bold transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-ink-deep hover:bg-kraft text-[#FCF9F5] text-xs font-bold transition-colors shadow-sm"
               title="Корзина"
             >
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden sm:inline">Корзина</span>
               {cartCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-white/20 text-[11px] font-bold">
+                <span className="ml-0.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-white/20 text-[11px] font-bold leading-none">
                   {cartCount}
                 </span>
               )}

@@ -257,7 +257,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                   {items.map((item) => (
                     <div
                       key={item.product.id}
-                      className="flex gap-3 p-3 bg-paper rounded-2xl border border-line shadow-xs group"
+                      className="flex gap-3 p-3 bg-paper rounded-2xl border border-line shadow-sm group"
                     >
                       {/* Thumbnail: Click to view full */}
                       <button
@@ -275,7 +275,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                             const target = e.target as HTMLImageElement;
                             if (!target.src.endsWith('/logo.png')) target.src = '/logo.png';
                           }}
-                          className="w-full h-full object-contain p-1 group-hover/thumb:scale-105 transition-transform"
+                          className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform"
                         />
                         <div className="absolute inset-0 bg-black/10 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center transition-opacity">
                           <Eye className="w-4 h-4 text-white drop-shadow" />
