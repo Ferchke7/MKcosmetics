@@ -7,6 +7,7 @@ export interface SEOHeadProps {
   canonical?: string;
   image?: string;
   type?: 'website' | 'product' | 'article';
+  noindex?: boolean;
   jsonLd?: Record<string, any> | Array<Record<string, any>>;
 }
 
@@ -17,6 +18,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   canonical,
   image,
   type = 'website',
+  noindex = false,
   jsonLd,
 }) => {
   useEffect(() => {
@@ -25,7 +27,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       document.title = title;
     }
 
-    // Helper to set or create meta tag
     const setMeta = (attrName: string, attrVal: string, content: string) => {
       let elem = document.querySelector(`meta[${attrName}="${attrVal}"]`) as HTMLMetaElement | null;
       if (!elem) {
@@ -34,9 +35,18 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
         document.head.appendChild(elem);
       }
       elem.setAttribute('content', content);
+      return elem;
     };
 
-    // 2. Standard Meta Tags
+    // 2. Robots meta (cleaned up on unmount so navigating away never leaves stale noindex)
+    const prevRobots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (noindex) {
+      setMeta('name', 'robots', 'noindex, nofollow');
+    } else if (prevRobots) {
+      prevRobots.remove();
+    }
+
+    // 3. Standard Meta Tags
     if (description) {
       setMeta('name', 'description', description);
       setMeta('property', 'og:description', description);
@@ -54,16 +64,33 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
     setMeta('property', 'og:type', type);
 
-    // 3. Image
-    const defaultImage = 'https://mkkoreacosmetic.com/logo.png';
-    const finalImage = image ? (image.startsWith('/') ? `https://mkkoreacosmetic.com${image}` : image) : defaultImage;
+    // 4. Image (use 1200x630 OG banner as default instead of square logo)
+    const defaultImage = 'https://mkkoreacosmetic.com/og-image.jpg';
+    const finalImage = image
+      ? image.startsWith('/')
+        ? `https://mkkoreacosmetic.com${image}`
+        : image
+      : defaultImage;
     setMeta('property', 'og:image', finalImage);
+    setMeta('property', 'og:image:secure_url', finalImage);
     setMeta('name', 'twitter:image', finalImage);
     setMeta('name', 'twitter:card', 'summary_large_image');
 
-    // 4. Canonical
+    const cleanImgUrl = finalImage.split('?')[0].toLowerCase();
+    const mimeEl = document.querySelector('meta[property="og:image:type"]');
+    if (cleanImgUrl.endsWith('.jpg') || cleanImgUrl.endsWith('.jpeg')) {
+      setMeta('property', 'og:image:type', 'image/jpeg');
+    } else if (cleanImgUrl.endsWith('.webp')) {
+      setMeta('property', 'og:image:type', 'image/webp');
+    } else if (cleanImgUrl.endsWith('.png')) {
+      setMeta('property', 'og:image:type', 'image/png');
+    } else if (mimeEl) {
+      mimeEl.remove();
+    }
+
+    // 5. Canonical (omit on noindex pages unless explicitly supplied)
+    let linkCanonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (canonical) {
-      let linkCanonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
       if (!linkCanonical) {
         linkCanonical = document.createElement('link');
         linkCanonical.setAttribute('rel', 'canonical');
@@ -71,10 +98,11 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       }
       linkCanonical.setAttribute('href', canonical);
       setMeta('property', 'og:url', canonical);
+    } else if (noindex && linkCanonical) {
+      linkCanonical.remove();
     }
 
-    // 5. Dynamic JSON-LD Structured Data
-    // Remove old dynamic JSON-LD scripts
+    // 6. Dynamic JSON-LD Structured Data
     const oldScripts = document.querySelectorAll('script[data-seo="dynamic"]');
     oldScripts.forEach((s) => s.remove());
 
@@ -90,11 +118,14 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     }
 
     return () => {
-      // Cleanup injected dynamic JSON-LD on unmount
       const scripts = document.querySelectorAll('script[data-seo="dynamic"]');
       scripts.forEach((s) => s.remove());
+      if (noindex) {
+        const robots = document.querySelector('meta[name="robots"]');
+        if (robots) robots.remove();
+      }
     };
-  }, [title, description, keywords, canonical, image, type, jsonLd]);
+  }, [title, description, keywords, canonical, image, type, noindex, jsonLd]);
 
   return null;
 };

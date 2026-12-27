@@ -114,24 +114,36 @@ export const CatalogPage: React.FC = () => {
     }
   }, [categoryParam, routeCategorySlug]);
 
-  // Update URL helper
+  // Update URL helper (emits clean canonical /catalog/<slug> paths when browsing a category alone)
   const updateQuery = (updates: Record<string, string | null | undefined>) => {
     const next = new URLSearchParams(searchParams);
-    if (categoryParam && !('category' in updates) && !('categorySlug' in updates)) {
-      next.set('categorySlug', categoryParam);
-    }
+    next.delete('category');
+    const nextCat =
+      'categorySlug' in updates
+        ? updates.categorySlug || undefined
+        : 'category' in updates
+        ? updates.category || undefined
+        : categoryParam;
+    next.delete('categorySlug');
     Object.entries(updates).forEach(([key, val]) => {
+      if (key === 'category' || key === 'categorySlug') return;
       if (val === null || val === undefined || val === '') {
         next.delete(key);
       } else {
         next.set(key, val);
       }
     });
-    // Reset page to 1 unless page is explicitly changed
     if (!('page' in updates)) {
       next.delete('page');
     }
-    navigate(`/catalog?${next.toString()}`);
+    const qs = next.toString();
+    if (nextCat && !next.get('brand') && !next.get('q')) {
+      navigate(`/catalog/${encodeURIComponent(nextCat)}${qs ? `?${qs}` : ''}`);
+    } else {
+      if (nextCat) next.set('categorySlug', nextCat);
+      const fullQs = next.toString();
+      navigate(`/catalog${fullQs ? `?${fullQs}` : ''}`);
+    }
     if ('categorySlug' in updates || 'category' in updates) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -155,11 +167,18 @@ export const CatalogPage: React.FC = () => {
 
   const handlePageChange = (newPage: number) => {
     const next = new URLSearchParams(searchParams);
-    if (categoryParam && !next.has('categorySlug') && !next.has('category')) {
-      next.set('categorySlug', categoryParam);
+    next.delete('category');
+    next.delete('categorySlug');
+    if (newPage > 1) next.set('page', String(newPage));
+    else next.delete('page');
+    const qs = next.toString();
+    if (categoryParam && !next.get('brand') && !next.get('q')) {
+      navigate(`/catalog/${encodeURIComponent(categoryParam)}${qs ? `?${qs}` : ''}`);
+    } else {
+      if (categoryParam) next.set('categorySlug', categoryParam);
+      const fullQs = next.toString();
+      navigate(`/catalog${fullQs ? `?${fullQs}` : ''}`);
     }
-    next.set('page', String(newPage));
-    navigate(`/catalog?${next.toString()}`);
     window.scrollTo({ top: 200, behavior: 'smooth' });
   };
 
@@ -195,35 +214,40 @@ export const CatalogPage: React.FC = () => {
       inStockParam
   );
 
-  const seoTitle = brandParam
+  const pageSuffix = pageParam > 1 ? ` — страница ${pageParam}` : '';
+  const seoTitle = (brandParam
     ? `${brandParam} — корейская косметика со склада в Южной Корее | MK KOREA COSMETIC`
     : currentCategoryObj
-    ? `${currentCategoryTitle} — корейская косметика из Сеула | MK KOREA COSMETIC`
+    ? `${currentCategoryTitle} — корейская косметика со склада в Южной Корее | MK KOREA COSMETIC`
     : isHitParam
     ? 'Хиты продаж корейской косметики со склада в Южной Корее | MK KOREA COSMETIC'
     : queryParam
     ? `Поиск: ${queryParam} — купить корейскую косметику со склада в Южной Корее`
-    : 'Каталог корейской косметики со склада в Южной Корее — оптом и в розницу | MK KOREA COSMETIC';
+    : 'Каталог корейской косметики со склада в Южной Корее — оптом и в розницу | MK KOREA COSMETIC') + pageSuffix;
 
   const seoDesc = brandParam
-    ? `Купить оригинальную косметику ${brandParam} со склада в Корее (Сеул). Прямые оптовые и розничные поставки по СНГ, гарантия 100% подлинности.`
+    ? `Купить оригинальную косметику ${brandParam} со склада в Кванджу (Южная Корея). 100% оригинал K-FDA, оптовые и розничные поставки по Корее и миру.`
     : currentCategoryObj
-    ? `Каталог товаров категории ${currentCategoryTitle} от ведущих корейских брендов. Авиадоставка напрямую из Южной Кореи в Россию, Казахстан, Узбекистан.`
-    : 'Полный каталог оригинальной корейской косметики со склада в Южной Корее. Sulwhasoo, The History of Whoo, Medi-Peel, Manyo, JOGABI, CURACION. Оптовые цены, быстрая доставка.';
+    ? `Каталог товаров категории «${currentCategoryTitle}» от ведущих корейских брендов со склада в Кванджу (Южная Корея). Доставка по Корее 1–2 дня и авиадоставка по миру.`
+    : 'Полный каталог оригинальной корейской косметики со склада в Кванджу (Южная Корея). The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo. Цены в KRW.';
 
-  const seoCanonical = brandParam
+  const baseCanonical = brandParam
     ? `https://mkkoreacosmetic.com/catalog?brand=${encodeURIComponent(brandParam)}`
     : categoryParam
     ? `https://mkkoreacosmetic.com/catalog/${encodeURIComponent(categoryParam)}`
     : 'https://mkkoreacosmetic.com/catalog';
+  const seoCanonical = pageParam > 1
+    ? `${baseCanonical}${baseCanonical.includes('?') ? '&' : '?'}page=${pageParam}`
+    : baseCanonical;
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-ink pb-20">
       <SEOHead
         title={seoTitle}
         description={seoDesc}
-        canonical={seoCanonical}
-        keywords="корейская косметика, косметика из кореи, оптом из кореи, склад корея, amoredelivery, sulwhasoo, whoo, medi-peel, manyo, jogabi, curacion"
+        canonical={queryParam ? undefined : seoCanonical}
+        noindex={Boolean(queryParam)}
+        keywords="корейская косметика, косметика из кореи, оптом из кореи, склад в кванджу, sulwhasoo, whoo, o hui, sum37, hera, medi-peel, manyo"
       />
       {/* Top Breadcrumb & Title */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">

@@ -6,6 +6,7 @@ import { useCart } from '../../hooks/useCart';
 import { catalogApi } from '../../api/catalogApi';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Heart, ChevronRight, ArrowLeft, ShoppingBag } from 'lucide-react';
+import { SEOHead } from '../../components/common/SEOHead';
 
 export const WishlistPage: React.FC = () => {
   const { favoriteIds, count, toggleWishlist, isFavorite } = useWishlist();
@@ -26,6 +27,7 @@ export const WishlistPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-ink pb-24">
+      <SEOHead title="Избранное | MK KOREA COSMETIC" noindex />
       {/* Breadcrumb */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">

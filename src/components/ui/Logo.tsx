@@ -86,7 +86,7 @@ export const Logo: React.FC<LogoProps> = ({
         </div>
         {showSubtitle && (
           <span className={`text-[#B89254] tracking-[0.18em] font-bold uppercase leading-none mt-0.5 ${currentSize.subClass}`}>
-            Cosmetic • Seoul
+            Cosmetic • Korea
           </span>
         )}
       </div>

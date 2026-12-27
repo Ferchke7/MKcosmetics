@@ -2,10 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND_CONFIG } from '../../core/constants/brand';
 import { Truck, ShieldCheck, MapPin, Clock, Phone, ChevronRight, PackageCheck } from 'lucide-react';
+import { SEOHead } from '../../components/common/SEOHead';
 
 export const DeliveryPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-ink pb-24">
+      <SEOHead
+        title="Доставка и оплата корейской косметики из Южной Кореи | MK KOREA COSMETIC"
+        description="Курьерская доставка по Южной Корее (1–2 раб. дня), бесплатный самовывоз в Кванджу и международное авиа-карго из Инчхона в Россию, Казахстан, Узбекистан, СНГ, Европу, США и Азию."
+        canonical="https://mkkoreacosmetic.com/delivery"
+        keywords="доставка косметики из кореи, карго корея, самовывоз кванджу, доставка в россию, доставка в казахстан, доставка в узбекистан"
+      />
       {/* Breadcrumb */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -80,7 +87,7 @@ export const DeliveryPage: React.FC = () => {
             </div>
 
             <div className="text-xs sm:text-sm text-ink/80 leading-relaxed space-y-2 font-sans">
-              <p>• <strong>Сроки авиадоставки:</strong> 2–5 рабочих дней с момента вылета из Инчхона (в зависимости от страны назначения).</p>
+              <p>• <strong>Сроки авиадоставки:</strong> 2–5 рабочих дней с момента вылета из Инчхона (средний полный срок доставки до двери в СНГ — 7–14 рабочих дней).</p>
               <p>• <strong>Оплата доставки:</strong> Рассчитывается и оплачивается по фактическому весу карго при получении в пункте выдачи.</p>
               <p>• <strong>Упаковка:</strong> Профессиональная ударопрочная термоупаковка со стикерами осторожно/хрупко.</p>
             </div>

@@ -24,6 +24,7 @@ import {
   Camera,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '../../core/constants/brand';
+import { SEOHead } from '../../components/common/SEOHead';
 
 const DELIVERY_METHODS = [
   {
@@ -158,6 +159,7 @@ export const CheckoutPage: React.FC = () => {
   if (orderCreated) {
     return (
       <div className="min-h-screen bg-[#FDFBF7] text-ink py-16 px-4">
+        <SEOHead title="Заказ оформлен | MK KOREA COSMETIC" noindex />
         <div className="max-w-xl mx-auto bg-paper rounded-3xl border border-line p-8 md:p-12 shadow-sm text-center space-y-6">
           <div className="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-10 h-10" />
@@ -234,6 +236,7 @@ export const CheckoutPage: React.FC = () => {
   if (items.length === 0) {
     return (
       <div className="min-h-[70vh] bg-[#FDFBF7] flex items-center justify-center px-4">
+        <SEOHead title="Оформление заказа | MK KOREA COSMETIC" noindex />
         <div className="text-center max-w-md bg-paper p-8 rounded-3xl border border-line shadow-sm space-y-4">
           <div className="w-16 h-16 rounded-full bg-cream text-gold mx-auto flex items-center justify-center">
             <ShoppingBag className="w-8 h-8" />
@@ -255,6 +258,7 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-ink pb-24">
+      <SEOHead title="Оформление заказа | MK KOREA COSMETIC" noindex />
       {/* Breadcrumbs */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -270,7 +274,7 @@ export const CheckoutPage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="mb-8">
-          <p className="eyebrow text-gold mb-1">MK COSMETICS • SEOUL</p>
+          <p className="eyebrow text-gold mb-1">MK COSMETICS • GWANGJU</p>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-ink">
             Оформление заказа
           </h1>

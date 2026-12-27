@@ -125,6 +125,11 @@ export const ProductDetailPage: React.FC = () => {
   if (error || !product) {
     return (
       <div className="min-h-[70vh] bg-[#FDFBF7] flex items-center justify-center px-4">
+        <SEOHead
+          title="Товар не найден (404) | MK KOREA COSMETIC"
+          description="Возможно, этот товар был снят с продажи или ссылка устарела."
+          noindex
+        />
         <div className="text-center max-w-md bg-paper p-8 rounded-3xl border border-line shadow-sm space-y-4">
           <div className="w-16 h-16 rounded-full bg-cream text-gold mx-auto flex items-center justify-center">
             <AlertCircle className="w-8 h-8" />
@@ -252,16 +257,22 @@ export const ProductDetailPage: React.FC = () => {
     ? productData.related.filter((p) => p.id !== product.id).slice(0, 4)
     : (relatedData?.items || []).filter((p) => p.id !== product.id).slice(0, 4);
 
-  const productCanonical = `https://mkkoreacosmetic.com/product/${product.slug}`;
+  const encodedSlug = product.slug
+    .split('/')
+    .map((seg) => encodeURIComponent(seg).replace(/%3A/gi, ':'))
+    .join('/');
+  const productCanonical = `https://mkkoreacosmetic.com/product/${encodedSlug}`;
   const brandName = product.brand || 'Корейская косметика';
   const pageTitle = `${product.name} ${brandName} — купить со склада в Южной Корее | MK KOREA COSMETIC`;
-  const pageDesc = product.excerpt || (product.description ? product.description.slice(0, 160) : '') || `Оригинальная корейская косметика ${product.name} ${brandName} напрямую со склада в Южной Корее. Быстрая доставка по СНГ.`;
+  const pageDesc = product.excerpt || (product.description ? product.description.slice(0, 160) : '') || `Оригинальная корейская косметика ${product.name} ${brandName} напрямую со склада в Кванджу (Южная Корея). Быстрая доставка по Корее и миру.`;
+  const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const availabilityUrl = product.inStock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
 
   const productSchema = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
     name: product.name,
-    image: images.length > 0 ? images.map((img) => img.startsWith('/') ? `https://mkkoreacosmetic.com${img}` : img) : ['https://mkkoreacosmetic.com/logo.png'],
+    image: images.length > 0 ? images.map((img) => img.startsWith('/') ? `https://mkkoreacosmetic.com${img}` : img) : ['https://mkkoreacosmetic.com/og-image.jpg'],
     description: pageDesc,
     sku: product.code || undefined,
     category: product.categoryName || undefined,
@@ -273,151 +284,36 @@ export const ProductDetailPage: React.FC = () => {
       '@type': 'Brand',
       name: brandName,
     },
-    offers: {
-      '@type': 'Offer',
-      url: productCanonical,
-      priceCurrency: 'KRW',
-      price: product.priceKrw,
-      priceValidUntil: '2027-12-31',
-      availability: 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      seller: {
-        '@type': 'Organization',
-        name: 'MK KOREA COSMETIC',
-        url: 'https://mkkoreacosmetic.com',
+    ...(product.priceKrw > 0 ? {
+      offers: {
+        '@type': 'Offer',
+        url: productCanonical,
+        priceCurrency: 'KRW',
+        price: product.priceKrw,
+        priceValidUntil,
+        availability: availabilityUrl,
+        itemCondition: 'https://schema.org/NewCondition',
+        seller: {
+          '@id': 'https://mkkoreacosmetic.com/#organization',
+          '@type': 'Organization',
+          name: 'MK KOREA COSMETIC',
+          url: 'https://mkkoreacosmetic.com/',
+        },
       },
-      shippingDetails: [
-        {
-          '@type': 'OfferShippingDetails',
-          shippingRate: {
-            '@type': 'MonetaryAmount',
-            value: '0',
-            currency: 'KRW',
-          },
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'RU',
-          },
-          deliveryTime: {
-            '@type': 'ShippingDeliveryTime',
-            handlingTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 2,
-              unitCode: 'DAY',
-            },
-            transitTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 5,
-              maxValue: 14,
-              unitCode: 'DAY',
-            },
-          },
-        },
-        {
-          '@type': 'OfferShippingDetails',
-          shippingRate: {
-            '@type': 'MonetaryAmount',
-            value: '0',
-            currency: 'KRW',
-          },
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'KZ',
-          },
-          deliveryTime: {
-            '@type': 'ShippingDeliveryTime',
-            handlingTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 2,
-              unitCode: 'DAY',
-            },
-            transitTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 5,
-              maxValue: 14,
-              unitCode: 'DAY',
-            },
-          },
-        },
-        {
-          '@type': 'OfferShippingDetails',
-          shippingRate: {
-            '@type': 'MonetaryAmount',
-            value: '0',
-            currency: 'KRW',
-          },
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'UZ',
-          },
-          deliveryTime: {
-            '@type': 'ShippingDeliveryTime',
-            handlingTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 2,
-              unitCode: 'DAY',
-            },
-            transitTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 5,
-              maxValue: 14,
-              unitCode: 'DAY',
-            },
-          },
-        },
-        {
-          '@type': 'OfferShippingDetails',
-          shippingRate: {
-            '@type': 'MonetaryAmount',
-            value: '0',
-            currency: 'KRW',
-          },
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'KR',
-          },
-          deliveryTime: {
-            '@type': 'ShippingDeliveryTime',
-            handlingTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 2,
-              unitCode: 'DAY',
-            },
-            transitTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 3,
-              unitCode: 'DAY',
-            },
-          },
-        },
-      ],
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: ['RU', 'KZ', 'UZ', 'KR', 'BY', 'KG'],
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 14,
-        returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: 'https://schema.org/FreeReturn',
-      },
-    },
+    } : {}),
   };
 
   const breadcrumbsSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Главная', item: 'https://mkkoreacosmetic.com' },
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: 'https://mkkoreacosmetic.com/' },
       { '@type': 'ListItem', position: 2, name: 'Каталог', item: 'https://mkkoreacosmetic.com/catalog' },
-      ...(product.categoryName ? [{
+      ...(product.categoryName && product.categorySlug ? [{
         '@type': 'ListItem',
         position: 3,
         name: product.categoryName,
-        item: `https://mkkoreacosmetic.com/catalog?categorySlug=${product.categorySlug}`,
+        item: `https://mkkoreacosmetic.com/catalog/${encodeURIComponent(product.categorySlug)}`,
       }, {
         '@type': 'ListItem',
         position: 4,
@@ -450,11 +346,11 @@ export const ProductDetailPage: React.FC = () => {
             <Link to="/" className="hover:text-gold transition-colors">Главная</Link>
             <ChevronRight className="w-3 h-3 text-line" />
             <Link to="/catalog" className="hover:text-gold transition-colors">Каталог</Link>
-            {product.categoryName && (
+            {product.categoryName && product.categorySlug && (
               <>
                 <ChevronRight className="w-3 h-3 text-line" />
                 <Link
-                  to={`/catalog?categorySlug=${product.categorySlug}`}
+                  to={`/catalog/${encodeURIComponent(product.categorySlug)}`}
                   className="hover:text-gold transition-colors"
                 >
                   {product.categoryName}
@@ -780,7 +676,7 @@ export const ProductDetailPage: React.FC = () => {
               </div>
               {product.categorySlug && (
                 <Link
-                  to={`/catalog?categorySlug=${product.categorySlug}`}
+                  to={`/catalog/${encodeURIComponent(product.categorySlug)}`}
                   className="text-xs font-semibold uppercase tracking-wider text-gold hover:text-ink transition-colors flex items-center gap-1"
                 >
                   Смотреть все <ChevronRight className="w-3.5 h-3.5" />

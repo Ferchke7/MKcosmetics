@@ -327,7 +327,7 @@ export function sanitizeTelegramText(rawText: string, fallbackTitle?: string): S
     usdPrice,
     eurPrice,
     kztPrice,
-    descriptionParagraphs: descriptionParagraphs.length > 0 ? descriptionParagraphs : ['Оригинальный премиальный уход прямо из Сеула.'],
+    descriptionParagraphs: descriptionParagraphs.length > 0 ? descriptionParagraphs : ['Оригинальный премиальный уход напрямую из Южной Кореи.'],
     benefits: benefits.slice(0, 5),
     keyIngredients: keyIngredients.slice(0, 6),
     howToUse,

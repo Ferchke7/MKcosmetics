@@ -260,7 +260,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     skin_oily: 'Жирная / Проблемная',
 
     // Product Card & Details
-    product_flight_badge: 'Сеул • Прямой рейс',
+    product_flight_badge: 'Южная Корея • Прямой рейс',
     product_genuine_badge: '100% Оригинал',
     product_add_cart: 'В корзину',
     product_in_cart: 'В корзине',

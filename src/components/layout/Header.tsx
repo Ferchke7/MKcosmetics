@@ -730,6 +730,7 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Wishlist Heart (desktop; on mobile lives cleanly in drawer so header matches Figma 04a) */}
               <Link
                 to="/wishlist"
+                rel="nofollow"
                 onClick={closeAllOverlays}
                 className="hidden lg:inline-flex relative w-9 h-9 xl:w-10 xl:h-10 items-center justify-center rounded-full border border-line/80 text-ink hover:bg-blush hover:text-sale transition-colors"
                 title="Избранное"
@@ -934,6 +935,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <li>
                   <NavLink
                     to="/wishlist"
+                    rel="nofollow"
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center justify-between py-2 px-3 rounded-xl transition-colors ${

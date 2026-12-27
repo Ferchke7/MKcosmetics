@@ -116,7 +116,7 @@ export const BrandSpotlight: React.FC<BrandSpotlightProps> = ({
             <p className="mt-1 text-xs sm:text-sm text-[#8A8680] max-w-xl">
               {language === 'uz'
                 ? "Eng mashhur Koreya dermato va lyuks laboratoriyalaridan to'g'ridan-to'g'ri yetkazib berish."
-                : 'Прямые поставки от ведущих дерматологических и премиальных лабораторий Сеула.'}
+                : 'Прямые поставки от ведущих дерматологических и премиальных лабораторий Южной Кореи.'}
             </p>
           </div>
 

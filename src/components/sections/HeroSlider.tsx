@@ -44,7 +44,7 @@ const slides: Slide[] = [
     title: 'Комплексные программы ухода',
     subtitle: 'Готовые подарочные сеты для восстановления, лифтинга и сияния кожи',
     buttonText: 'Смотреть наборы',
-    link: '/catalog?categorySlug=nabory-588136',
+    link: '/catalog/nabory-588136',
     imageWebp: '/images/hero/hero-slide-3.webp?v=2',
     imageJpg: '/images/hero/hero-slide-3.jpg?v=2',
     mobileObjectPos: 'object-[72%_18%]',
@@ -55,21 +55,16 @@ const slides: Slide[] = [
     title: 'Естественное сияние каждый день',
     subtitle: 'Кушоны, тинты, сыворотки и SPF прямо с официальных корейских складов',
     buttonText: 'Открыть макияж',
-    link: '/catalog?q=кушон',
+    link: '/catalog/pudry-i-kushony-588143',
     imageWebp: '/images/hero/hero-slide-4.webp?v=2',
     imageJpg: '/images/hero/hero-slide-4.jpg?v=2',
     mobileObjectPos: 'object-[70%_16%]',
   },
 ];
 
-// Pick initial hero girl automatically based on current 4-hour block so returning visitors see fresh faces
-function getInitialSlideIndex(): number {
-  const fourHoursMs = 4 * 60 * 60 * 1000;
-  return Math.floor(Date.now() / fourHoursMs) % slides.length;
-}
-
 export const HeroSlider: React.FC = () => {
-  const [current, setCurrent] = useState<number>(getInitialSlideIndex);
+  // Always start on slide 0 so it matches the preloaded LCP image in index.html
+  const [current, setCurrent] = useState<number>(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -128,7 +123,9 @@ export const HeroSlider: React.FC = () => {
                   <img
                     src={slide.imageJpg}
                     alt={slide.title}
-                    loading={idx === current ? 'eager' : 'lazy'}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    // @ts-ignore
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
                     decoding="async"
                     className={`w-full h-full object-cover ${slide.mobileObjectPos} sm:object-right transition-transform duration-1000 ${
                       isActive ? 'scale-100' : 'scale-105'
@@ -148,9 +145,15 @@ export const HeroSlider: React.FC = () => {
               <span>{active.eyebrow}</span>
             </div>
 
-            <h1 className="font-serif text-[32px] sm:text-5xl lg:text-6xl text-ink font-semibold leading-[1.08] tracking-tight">
-              {active.title}
-            </h1>
+            {current === 0 ? (
+              <h1 className="font-serif text-[32px] sm:text-5xl lg:text-6xl text-ink font-semibold leading-[1.08] tracking-tight">
+                {active.title}
+              </h1>
+            ) : (
+              <h2 className="font-serif text-[32px] sm:text-5xl lg:text-6xl text-ink font-semibold leading-[1.08] tracking-tight">
+                {active.title}
+              </h2>
+            )}
 
             <p className="text-xs sm:text-sm lg:text-base text-muted leading-relaxed max-w-md font-medium line-clamp-2 sm:line-clamp-none">
               {active.subtitle}

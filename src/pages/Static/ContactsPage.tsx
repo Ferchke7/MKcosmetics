@@ -3,10 +3,17 @@ import { Link } from 'react-router-dom';
 import { BRAND_CONFIG, buildWhatsAppUrl } from '../../core/constants/brand';
 import { Phone, Send, MapPin, Clock, Mail, ChevronRight, MessageCircle } from 'lucide-react';
 import { InstagramIcon } from '../../components/ui/InstagramIcon';
+import { SEOHead } from '../../components/common/SEOHead';
 
 export const ContactsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-ink pb-24">
+      <SEOHead
+        title="Контакты оптово-розничного склада в Южной Корее | MK KOREA COSMETIC"
+        description="Свяжитесь с MK KOREA COSMETIC: WhatsApp +82 10 8390 5577, Telegram @mkcosmetkor, Instagram @muhabbat.kim.mk. Склад в Кванджу (Республика Корея), Пн–Сб 10:00–19:00 KST."
+        canonical="https://mkkoreacosmetic.com/contacts"
+        keywords="контакты mk korea cosmetic, телефон склад корея, кванджу, whatsapp корейская косметика, telegram канал корейская косметика"
+      />
       {/* Breadcrumb */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">

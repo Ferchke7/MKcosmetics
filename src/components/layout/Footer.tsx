@@ -74,11 +74,11 @@ export const Footer: React.FC = () => {
             <h5 className="font-serif text-sm sm:text-base font-bold text-paper uppercase tracking-wider">Каталог</h5>
             <ul className="space-y-1.5 text-[#E6D9CE]/80">
               <li><Link to="/catalog" className="hover:text-gold transition-colors">Все товары</Link></li>
-              <li><Link to="/catalog?categorySlug=krema-588144" className="hover:text-gold transition-colors">Крема для лица</Link></li>
-              <li><Link to="/catalog?categorySlug=nabory-588136" className="hover:text-gold transition-colors">Наборы ухода</Link></li>
-              <li><Link to="/catalog?categorySlug=maski-588137" className="hover:text-gold transition-colors">Маски для лица</Link></li>
-              <li><Link to="/catalog?categorySlug=ochishchenie-588146" className="hover:text-gold transition-colors">Очищение</Link></li>
-              <li><Link to="/catalog?categorySlug=probniki-686456" className="text-sale hover:underline font-semibold">Пробники и миниатюры</Link></li>
+              <li><Link to="/catalog/krema-588144" className="hover:text-gold transition-colors">Крема для лица</Link></li>
+              <li><Link to="/catalog/nabory-588136" className="hover:text-gold transition-colors">Наборы ухода</Link></li>
+              <li><Link to="/catalog/maski-588137" className="hover:text-gold transition-colors">Маски для лица</Link></li>
+              <li><Link to="/catalog/ochishchenie-588146" className="hover:text-gold transition-colors">Очищение</Link></li>
+              <li><Link to="/catalog/probniki-686456" className="text-sale hover:underline font-semibold">Пробники и миниатюры</Link></li>
             </ul>
             <div className="pt-2 border-t border-paper/10">
               <div className="text-[11px] uppercase tracking-wider text-gold font-semibold mb-1.5">Популярные бренды</div>

@@ -2,10 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND_CONFIG } from '../../core/constants/brand';
 import { Sparkles, ShieldCheck, Heart, Award, ChevronRight, ArrowRight } from 'lucide-react';
+import { SEOHead } from '../../components/common/SEOHead';
 
 export const AboutPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-ink pb-24">
+      <SEOHead
+        title="О компании MK KOREA COSMETIC — Оптово-розничный склад в Южной Корее"
+        description="MK KOREA COSMETIC — прямой поставщик сертифицированной корейской косметики оптом и в розницу. Склад в Кванджу (Южная Корея), 100% оригинальная продукция K-FDA, цены в KRW."
+        canonical="https://mkkoreacosmetic.com/about"
+        keywords="о компании mk korea cosmetic, оптовый склад косметики кванджу, поставщик корейской косметики, официальная корейская косметика"
+      />
       {/* Breadcrumb */}
       <div className="border-b border-line bg-paper/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">

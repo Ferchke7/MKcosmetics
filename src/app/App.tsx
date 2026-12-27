@@ -26,6 +26,7 @@ const AboutPage = React.lazy(() => import('../pages/Static/AboutPage').then(m =>
 const AdminLogin = React.lazy(() => import('../components/admin/AdminLogin').then(m => ({ default: m.AdminLogin })));
 const AdminDashboard = React.lazy(() => import('../components/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const ErpBetaPage = React.lazy(() => import('../pages/ErpBeta/ErpBetaPage').then(m => ({ default: m.ErpBetaPage })));
+const NotFoundPage = React.lazy(() => import('../pages/NotFound/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 const PageLoader = () => (
   <div className="min-h-[50vh] flex items-center justify-center">
@@ -191,6 +192,7 @@ export function App() {
         <Route path="/delivery" element={<React.Suspense fallback={<PageLoader />}><DeliveryPage /></React.Suspense>} />
         <Route path="/contacts" element={<React.Suspense fallback={<PageLoader />}><ContactsPage /></React.Suspense>} />
         <Route path="/about" element={<React.Suspense fallback={<PageLoader />}><AboutPage /></React.Suspense>} />
+        <Route path="*" element={<React.Suspense fallback={<PageLoader />}><NotFoundPage /></React.Suspense>} />
       </Route>
 
       {/* Dedicated Admin Route */}
@@ -199,9 +201,6 @@ export function App() {
       {/* MK ERP Pro — Cloud SQLite + Mobile WMS/POS/CRM/HRM Suite */}
       <Route path="/erp" element={<React.Suspense fallback={<PageLoader />}><ErpBetaPage /></React.Suspense>} />
       <Route path="/erp-beta" element={<React.Suspense fallback={<PageLoader />}><ErpBetaPage /></React.Suspense>} />
-
-      {/* Fallback */}
-      <Route path="*" element={<HomePage />} />
     </Routes>
   );
 }

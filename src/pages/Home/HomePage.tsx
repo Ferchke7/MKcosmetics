@@ -72,8 +72,8 @@ export const HomePage: React.FC = () => {
     <div>
       <SEOHead
         title="MK KOREA COSMETIC — Люксовая корейская косметика со склада в Южной Корее"
-        description="Оптово-розничный склад оригинальной корейской косметики в Южной Корее: AMORE PACIFIC, Sulwhasoo, The History of Whoo, Medi-Peel, Manyo, JOGABI, CURACION. Прямые поставки из Кореи."
-        keywords="косметика из кореи, корейская косметика, корейская косметика оптом, косметика из кореи склад, amoredelivery, sulwhasoo, whoo, medi-peel, manyo, jogabi, curacion"
+        description="Оптово-розничный склад оригинальной корейской косметики в Кванджу (Южная Корея): The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo. Прямые поставки из Кореи."
+        keywords="косметика из кореи, корейская косметика, корейская косметика оптом, косметика из кореи склад, кванджу, sulwhasoo, whoo, o hui, sum37, hera, medi-peel, manyo"
         canonical="https://mkkoreacosmetic.com/"
       />
 
@@ -129,7 +129,7 @@ export const HomePage: React.FC = () => {
             title="Наборы и сеты"
             lead="Готовые программы ухода от ведущих корейских брендов — удобный старт и выгода по сравнению с покупкой по отдельности."
             ritualText="Комплект · Выгода · Уход"
-            catalogLink="/catalog?categorySlug=nabory-588136"
+            catalogLink="/catalog/nabory-588136"
             catalogLinkText="Все наборы"
             products={setsToDisplay}
             watermarkText="Sets"
