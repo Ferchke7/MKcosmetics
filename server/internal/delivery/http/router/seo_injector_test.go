@@ -187,8 +187,9 @@ func assertValidJSONLD(t *testing.T, body string, minCount int) []map[string]any
 func TestSEOInjectorRoutes(t *testing.T) {
 	inj, _ := newTestFixture(t)
 
-	// 1. Clean category URL MUST return 200 (no redirect loop!)
+	// 1. Clean category URL MUST return 200 (no redirect loop!) and full SSR HTML for bots
 	req := httptest.NewRequest(http.MethodGet, "/catalog/krema-588144", nil)
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
 	rec := httptest.NewRecorder()
 	if !inj.ServeDynamicSPA(rec, req) {
 		t.Fatal("expected ServeDynamicSPA to handle /catalog/krema-588144")
@@ -285,9 +286,10 @@ func TestSEOInjectorRoutes(t *testing.T) {
 		t.Errorf("expected OutOfStock for out-of-stock product")
 	}
 
-	// 7. Static & home pages have non-empty SSR HTML inside #root and no Seoul refs
+	// 7. Static & home pages have non-empty SSR HTML for crawlers, and EMPTY #root (no flash!) for regular browsers
 	for _, path := range []string{"/", "/about", "/delivery", "/contacts"} {
 		req = httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("User-Agent", "GPTBot/1.2")
 		rec = httptest.NewRecorder()
 		inj.ServeDynamicSPA(rec, req)
 		if rec.Code != http.StatusOK {
@@ -295,12 +297,37 @@ func TestSEOInjectorRoutes(t *testing.T) {
 		}
 		b := rec.Body.String()
 		if strings.Contains(b, `<div id="root"></div>`) {
-			t.Errorf("%s: root div is empty — non-JS AI bots see zero content", path)
+			t.Errorf("%s: root div is empty for crawler — non-JS AI bots see zero content", path)
 		}
 		if strings.Contains(b, "Сеул") || strings.Contains(b, "Seoul") {
 			t.Errorf("%s: contains stale Seoul reference", path)
 		}
 		assertValidJSONLD(t, b, 2)
+
+		// Regular browser gets clean SPA mount point (zero flash of unstyled SSR text) with head SEO + JSON-LD intact
+		bReq := httptest.NewRequest(http.MethodGet, path, nil)
+		bReq.Header.Set("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36")
+		bRec := httptest.NewRecorder()
+		inj.ServeDynamicSPA(bRec, bReq)
+		if bRec.Code != http.StatusOK {
+			t.Fatalf("%s (browser): expected 200, got %d", path, bRec.Code)
+		}
+		if !strings.Contains(bRec.Body.String(), `<div id="root"></div>`) {
+			t.Errorf("%s (browser): expected empty #root to prevent SSR flash", path)
+		}
+		assertValidJSONLD(t, bRec.Body.String(), 2)
+	}
+
+	// Regular browser gets empty #root on product & category pages (zero unstyled flash)
+	for _, p := range []string{"/product/test-in-stock", "/catalog/krema-588144", "/catalog"} {
+		bReq := httptest.NewRequest(http.MethodGet, p, nil)
+		bReq.Header.Set("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1")
+		bRec := httptest.NewRecorder()
+		inj.ServeDynamicSPA(bRec, bReq)
+		if bRec.Code != http.StatusOK || !strings.Contains(bRec.Body.String(), `<div id="root"></div>`) {
+			t.Errorf("%s (browser): expected 200 and empty #root, got %d", p, bRec.Code)
+		}
+		assertValidJSONLD(t, bRec.Body.String(), 2)
 	}
 
 	// 8. Trailing slash redirect

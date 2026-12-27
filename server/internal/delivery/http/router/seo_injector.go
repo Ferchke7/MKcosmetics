@@ -70,7 +70,35 @@ func writeNoindexHTML(w http.ResponseWriter, status int, body []byte) {
 	writeHTML(w, status, body)
 }
 
-// ServeDynamicSPA serves index.html with pre-rendered SEO title, meta tags, semantic HTML body, and Schema.org JSON-LD.
+// isCrawlerUserAgent returns true for search engines, AI answer engines, and link-preview bots
+// that benefit from pre-rendered semantic HTML inside <div id="root">. Regular browsers receive
+// the clean SPA shell (with all <head> meta tags and Schema.org JSON-LD intact) so unstyled
+// fallback HTML never flashes before React mounts.
+func isCrawlerUserAgent(ua string) bool {
+	if ua == "" {
+		return false
+	}
+	l := strings.ToLower(ua)
+	bots := []string{
+		"googlebot", "google-inspectiontool", "google-extended", "adsbot-google", "mediapartners-google",
+		"yandex", "bingbot", "msnbot", "duckduckbot", "duckassistbot", "slurp", "baiduspider", "applebot",
+		"gptbot", "oai-searchbot", "chatgpt-user",
+		"claudebot", "claude-web", "anthropic-ai",
+		"perplexitybot", "perplexity-user",
+		"mistralai-user", "amazonbot", "meta-externalagent", "facebookexternalhit",
+		"telegrambot", "whatsapp", "twitterbot", "slackbot", "linkedinbot", "discordbot", "vkshare",
+		"lighthouse", "chrome-lighthouse", "pagespeed", "semrushbot", "ahrefsbot", "screaming frog",
+	}
+	for _, b := range bots {
+		if strings.Contains(l, b) {
+			return true
+		}
+	}
+	return false
+}
+
+// ServeDynamicSPA serves index.html with pre-rendered SEO title, meta tags, Schema.org JSON-LD,
+// and (for crawlers/AI bots) semantic HTML body inside <div id="root">.
 func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) bool {
 	rawHTML := inj.getIndexHTML()
 	if len(rawHTML) == 0 {
@@ -78,6 +106,7 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	}
 
 	path := r.URL.Path
+	renderRoot := isCrawlerUserAgent(r.UserAgent())
 
 	// Normalize trailing slashes for known non-root routes to prevent duplicate URLs
 	if path != "/" && strings.HasSuffix(path, "/") {
@@ -102,14 +131,14 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 
 			product, err := inj.catalogRepo.GetBySlug(ctx, slug)
 			if err == nil && product != nil && !product.IsHidden && !product.Archived {
-				rendered := inj.injectProductSEO(rawHTML, product, slug)
+				rendered := inj.injectProductSEO(rawHTML, product, slug, renderRoot)
 				writeHTML(w, http.StatusOK, rendered)
 				return true
 			}
 		}
 
 		// Missing / archived product: genuine 404 with noindex to prevent Google Soft 404
-		rendered := inj.injectNotFoundSEO(rawHTML, "Товар не найден (404) | MK KOREA COSMETIC", "Запрошенный товар не найден или снят с продажи.")
+		rendered := inj.injectNotFoundSEO(rawHTML, "Товар не найден (404) | MK KOREA COSMETIC", "Запрошенный товар не найден или снят с продажи.", renderRoot)
 		writeNoindexHTML(w, http.StatusNotFound, rendered)
 		return true
 	}
@@ -139,13 +168,13 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 			}
 		}
 		if !found {
-			rendered := inj.injectNotFoundSEO(rawHTML, "Категория не найдена (404) | MK KOREA COSMETIC", "Запрошенная категория каталога не найдена.")
+			rendered := inj.injectNotFoundSEO(rawHTML, "Категория не найдена (404) | MK KOREA COSMETIC", "Запрошенная категория каталога не найдена.", renderRoot)
 			writeNoindexHTML(w, http.StatusNotFound, rendered)
 			return true
 		}
 
 		page := parsePageNum(r.URL.Query().Get("page"))
-		rendered, _ := inj.injectCatalogSEO(ctx, rawHTML, "", catSlug, catDisplay, page)
+		rendered, _ := inj.injectCatalogSEO(ctx, rawHTML, "", catSlug, catDisplay, page, renderRoot)
 		writeHTML(w, http.StatusOK, rendered)
 		return true
 	}
@@ -239,7 +268,7 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 			}
 		}
 
-		rendered, noindex := inj.injectCatalogSEO(ctx, rawHTML, trimmedBrand, cat, "", page)
+		rendered, noindex := inj.injectCatalogSEO(ctx, rawHTML, trimmedBrand, cat, "", page, renderRoot)
 		if noindex {
 			writeNoindexHTML(w, http.StatusOK, rendered)
 		} else {
@@ -252,28 +281,28 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	if path == "/" || path == "" {
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
-		rendered := inj.injectHomeSEO(ctx, rawHTML)
+		rendered := inj.injectHomeSEO(ctx, rawHTML, renderRoot)
 		writeHTML(w, http.StatusOK, rendered)
 		return true
 	}
 
 	// 4. Delivery Page
 	if path == "/delivery" {
-		rendered := inj.injectDeliverySEO(rawHTML)
+		rendered := inj.injectDeliverySEO(rawHTML, renderRoot)
 		writeHTML(w, http.StatusOK, rendered)
 		return true
 	}
 
 	// 5. About Page
 	if path == "/about" {
-		rendered := inj.injectAboutSEO(rawHTML)
+		rendered := inj.injectAboutSEO(rawHTML, renderRoot)
 		writeHTML(w, http.StatusOK, rendered)
 		return true
 	}
 
 	// 6. Contacts Page
 	if path == "/contacts" {
-		rendered := inj.injectContactsSEO(rawHTML)
+		rendered := inj.injectContactsSEO(rawHTML, renderRoot)
 		writeHTML(w, http.StatusOK, rendered)
 		return true
 	}
@@ -293,7 +322,7 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	}
 
 	// 8. Any unknown path -> genuine HTTP 404 with noindex (eliminates Google Soft 404 errors)
-	rendered := inj.injectNotFoundSEO(rawHTML, "Страница не найдена (404) | MK KOREA COSMETIC", "Запрошенная страница не существует или была перемещена.")
+	rendered := inj.injectNotFoundSEO(rawHTML, "Страница не найдена (404) | MK KOREA COSMETIC", "Запрошенная страница не существует или была перемещена.", renderRoot)
 	writeNoindexHTML(w, http.StatusNotFound, rendered)
 	return true
 }
@@ -394,7 +423,7 @@ func buildBreadcrumbJSON(items []struct {
 	return string(b)
 }
 
-func (inj *SEOInjector) injectProductSEO(baseHTML []byte, p *entity.CatalogProduct, slug string) []byte {
+func (inj *SEOInjector) injectProductSEO(baseHTML []byte, p *entity.CatalogProduct, slug string, includeRoot bool) []byte {
 	brand := strings.TrimSpace(p.Brand)
 	if p.BrandOverride != "" {
 		brand = strings.TrimSpace(p.BrandOverride)
@@ -673,10 +702,13 @@ func (inj *SEOInjector) injectProductSEO(baseHTML []byte, p *entity.CatalogProdu
 	rootBuf.WriteString(`<section><p>Прямые поставки оригинальной корейской косметики оптом и в розницу со склада в Кванджу (Южная Корея). Курьер по Корее 1–2 рабочих дня, самовывоз в Кванджу бесплатно, международное авиа-карго с вылетом из Инчхона. Контакты: Telegram @mkcosmetkor, WhatsApp +82 10 8390 5577.</p></section>`)
 	rootBuf.WriteString(`</article></main>`)
 
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags)
+	}
 	return replaceHeadAndRootContent(baseHTML, metaTags, rootBuf.String())
 }
 
-func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, brand, category, categoryTitle string, page int) ([]byte, bool) {
+func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, brand, category, categoryTitle string, page int, includeRoot bool) ([]byte, bool) {
 	titleText := "Каталог корейской косметики со склада в Южной Корее — оптом и в розницу | MK KOREA COSMETIC"
 	descText := "Широкий ассортимент оригинальной корейской косметики напрямую из Южной Кореи (склад в Кванджу). The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo. Оптовые и розничные цены в KRW."
 	canonicalURL := seoBaseURL + "/catalog"
@@ -883,10 +915,13 @@ func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, b
 		breadJSON,
 	)
 
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags), isEmptyBrand
+	}
 	return replaceHeadAndRootContent(baseHTML, metaTags, rootBuf.String()), isEmptyBrand
 }
 
-func (inj *SEOInjector) injectHomeSEO(ctx context.Context, baseHTML []byte) []byte {
+func (inj *SEOInjector) injectHomeSEO(ctx context.Context, baseHTML []byte, includeRoot bool) []byte {
 	titleText := "MK KOREA COSMETIC — Люксовая корейская косметика со склада в Южной Корее"
 	descText := "Оптово-розничный склад оригинальной корейской косметики в Кванджу (Южная Корея): The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo. Прямые поставки из Кореи."
 	canonicalURL := seoBaseURL + "/"
@@ -1108,6 +1143,9 @@ func (inj *SEOInjector) injectHomeSEO(ctx context.Context, baseHTML []byte) []by
 	}
 	rootBuf.WriteString(`</section></main>`)
 
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags)
+	}
 	return replaceHeadAndRootContent(baseHTML, metaTags, rootBuf.String())
 }
 
@@ -1162,7 +1200,7 @@ func replaceHeadAndRootContent(baseHTML []byte, newHeadTags, rootHTML string) []
 	return []byte(updated)
 }
 
-func (inj *SEOInjector) injectDeliverySEO(baseHTML []byte) []byte {
+func (inj *SEOInjector) injectDeliverySEO(baseHTML []byte, includeRoot bool) []byte {
 	titleText := "Доставка и оплата корейской косметики из Южной Кореи | MK KOREA COSMETIC"
 	descText := "Курьерская доставка по Южной Корее (1–2 раб. дня), бесплатный самовывоз в Кванджу и международное авиа-карго из Инчхона в Россию, Казахстан, Узбекистан, СНГ, Европу, США и Азию."
 	canonicalURL := seoBaseURL + "/delivery"
@@ -1286,10 +1324,13 @@ func (inj *SEOInjector) injectDeliverySEO(baseHTML []byte) []byte {
 	}
 	rootBuf.WriteString(`</section></main>`)
 
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags)
+	}
 	return replaceHeadAndRootContent(baseHTML, metaTags, rootBuf.String())
 }
 
-func (inj *SEOInjector) injectAboutSEO(baseHTML []byte) []byte {
+func (inj *SEOInjector) injectAboutSEO(baseHTML []byte, includeRoot bool) []byte {
 	titleText := "О компании MK KOREA COSMETIC — Оптово-розничный склад в Южной Корее"
 	descText := "MK KOREA COSMETIC — прямой поставщик сертифицированной корейской косметики оптом и в розницу. Склад в Кванджу (Южная Корея), 100% оригинальная продукция K-FDA, цены в KRW."
 	canonicalURL := seoBaseURL + "/about"
@@ -1355,10 +1396,13 @@ func (inj *SEOInjector) injectAboutSEO(baseHTML []byte) []byte {
 		`<li>Экспертный отбор: The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo, Round Lab, Anua, Medicube, Torriden.</li></ul>` +
 		`<p><a href="` + seoBaseURL + `/catalog">Перейти в каталог</a></p></main>`
 
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags)
+	}
 	return replaceHeadAndRootContent(baseHTML, metaTags, rootHTML)
 }
 
-func (inj *SEOInjector) injectContactsSEO(baseHTML []byte) []byte {
+func (inj *SEOInjector) injectContactsSEO(baseHTML []byte, includeRoot bool) []byte {
 	titleText := "Контакты оптово-розничного склада в Южной Корее | MK KOREA COSMETIC"
 	descText := "Свяжитесь с MK KOREA COSMETIC: WhatsApp +82 10 8390 5577, Telegram @mkcosmetkor, Instagram @muhabbat.kim.mk. Склад в Кванджу (Республика Корея), Пн–Сб 10:00–19:00 KST."
 	canonicalURL := seoBaseURL + "/contacts"
@@ -1424,6 +1468,9 @@ func (inj *SEOInjector) injectContactsSEO(baseHTML []byte) []byte {
 		`<li>Адрес склада: Республика Корея, Кванджу</li>` +
 		`<li>Режим работы: Пн–Сб, 10:00–19:00 KST</li></ul></main>`
 
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags)
+	}
 	return replaceHeadAndRootContent(baseHTML, metaTags, rootHTML)
 }
 
@@ -1440,13 +1487,16 @@ func (inj *SEOInjector) injectNoindexSEO(baseHTML []byte, title string) []byte {
 	return replaceHeadContent(baseHTML, metaTags)
 }
 
-func (inj *SEOInjector) injectNotFoundSEO(baseHTML []byte, title, message string) []byte {
+func (inj *SEOInjector) injectNotFoundSEO(baseHTML []byte, title, message string, includeRoot bool) []byte {
 	metaTags := fmt.Sprintf(`
     <title>%s</title>
     <meta name="robots" content="noindex, nofollow" />
 `,
 		html.EscapeString(title),
 	)
+	if !includeRoot {
+		return replaceHeadContent(baseHTML, metaTags)
+	}
 	rootHTML := fmt.Sprintf(`<main style="max-width:800px;margin:0 auto;padding:48px 24px;font-family:sans-serif;text-align:center"><h1>%s</h1><p>%s</p><p><a href="%s/">На главную</a> · <a href="%s/catalog">Перейти в каталог</a></p></main>`,
 		html.EscapeString(title),
 		html.EscapeString(message),
