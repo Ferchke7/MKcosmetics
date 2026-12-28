@@ -72,8 +72,8 @@ export const HomePage: React.FC = () => {
     <div>
       <SEOHead
         title="MK KOREA COSMETIC — Люксовая корейская косметика со склада в Южной Корее"
-        description="Оптово-розничный склад оригинальной корейской косметики в Кванджу (Южная Корея): The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo. Прямые поставки из Кореи."
-        keywords="косметика из кореи, корейская косметика, корейская косметика оптом, косметика из кореи склад, кванджу, sulwhasoo, whoo, o hui, sum37, hera, medi-peel, manyo"
+        description="Оптово-розничный склад оригинальной корейской косметики в Кванджу (Южная Корея): The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, JOGABI, OSHIAREE PST-CELL, USOLAB, CNP Laboratory, Medi-Peel, Manyo. Прямые поставки из Кореи."
+        keywords="косметика из кореи, корейская косметика, корейская косметика оптом, косметика из кореи склад, кванджу, jogabi, oshiaree pst-cell, usolab, sulwhasoo, whoo, o hui, sum37, hera"
         canonical="https://mkkoreacosmetic.com/"
       />
 

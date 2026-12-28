@@ -146,7 +146,7 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 	// 2a. Clean Category Path: /catalog/<categorySlug> -> Full SSR + self-canonical (genuine 404 if unknown)
 	if strings.HasPrefix(path, "/catalog/") {
 		catSlug := strings.Trim(strings.TrimPrefix(path, "/catalog/"), "/")
-		if catSlug == "" || catSlug == "all" {
+		if catSlug == "" || catSlug == "all" || catSlug == "vse-tovary-i-uslugi-588129" {
 			http.Redirect(w, r, "/catalog", http.StatusMovedPermanently)
 			return true
 		}
@@ -197,7 +197,7 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 				catSlug = strings.TrimSpace(query.Get("category"))
 			}
 			var target string
-			if catSlug != "" && catSlug != "all" {
+			if catSlug != "" && catSlug != "all" && catSlug != "vse-tovary-i-uslugi-588129" {
 				target = "/catalog/" + url.PathEscape(catSlug)
 			} else {
 				target = "/catalog"
@@ -206,6 +206,12 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 				target += fmt.Sprintf("?page=%d", page)
 			}
 			http.Redirect(w, r, target, http.StatusMovedPermanently)
+			return true
+		}
+
+		// Fix unencoded '&' split from GSC-discovered /catalog?brand=ZO&FRIENDS -> /catalog?brand=ZO%26FRIENDS
+		if query.Get("brand") == "ZO" && query.Has("FRIENDS") {
+			http.Redirect(w, r, "/catalog?brand=ZO%26FRIENDS", http.StatusMovedPermanently)
 			return true
 		}
 
@@ -221,10 +227,29 @@ func (inj *SEOInjector) ServeDynamicSPA(w http.ResponseWriter, r *http.Request) 
 			return true
 		}
 
+		// Trim whitespace and unwrap quote-wrapped duplicate brands (e.g. "Lebelage" -> LEBELAGE) in one 301 hop
 		rawBrand := query.Get("brand")
 		trimmedBrand := strings.TrimSpace(rawBrand)
-		if rawBrand != "" && rawBrand != trimmedBrand {
-			target := "/catalog?brand=" + encodeURIComponent(trimmedBrand)
+		unquotedBrand := trimmedBrand
+		if strings.HasPrefix(unquotedBrand, `"`) && strings.HasSuffix(unquotedBrand, `"`) && len(unquotedBrand) > 2 {
+			unquotedBrand = strings.TrimSpace(strings.Trim(unquotedBrand, `"`))
+		}
+		if rawBrand != "" && rawBrand != unquotedBrand {
+			target := "/catalog?brand=" + encodeURIComponent(unquotedBrand)
+			if inj.catalogRepo != nil {
+				ctxNorm, cancelNorm := context.WithTimeout(r.Context(), 2*time.Second)
+				if brands, err := inj.catalogRepo.GetBrands(ctxNorm); err == nil {
+					lowerReq := strings.ToLower(unquotedBrand)
+					for _, b := range brands {
+						canon := strings.TrimSpace(b.Name)
+						if canon != "" && (strings.ToLower(canon) == lowerReq || strings.ToLower(strings.TrimSpace(b.Slug)) == lowerReq) {
+							target = "/catalog?brand=" + encodeURIComponent(canon)
+							break
+						}
+					}
+				}
+				cancelNorm()
+			}
 			if page > 1 {
 				target += fmt.Sprintf("&page=%d", page)
 			}
@@ -923,7 +948,7 @@ func (inj *SEOInjector) injectCatalogSEO(ctx context.Context, baseHTML []byte, b
 
 func (inj *SEOInjector) injectHomeSEO(ctx context.Context, baseHTML []byte, includeRoot bool) []byte {
 	titleText := "MK KOREA COSMETIC — Люксовая корейская косметика со склада в Южной Корее"
-	descText := "Оптово-розничный склад оригинальной корейской косметики в Кванджу (Южная Корея): The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, CNP Laboratory, USOLAB, Medi-Peel, Manyo. Прямые поставки из Кореи."
+	descText := "Оптово-розничный склад оригинальной корейской косметики в Кванджу (Южная Корея): The History of Whoo, O HUI, SU:M37, Sulwhasoo, HERA, JOGABI, OSHIAREE PST-CELL, USOLAB, CNP Laboratory, Medi-Peel, Manyo. Прямые поставки из Кореи."
 	canonicalURL := seoBaseURL + "/"
 
 	websiteJSON := `{
@@ -980,13 +1005,15 @@ func (inj *SEOInjector) injectHomeSEO(ctx context.Context, baseHTML []byte, incl
   "knowsAbout": [
     "Корейская косметика",
     "K-Beauty",
+    "JOGABI",
+    "OSHIAREE PST-CELL",
+    "USOLAB",
     "The History of Whoo",
     "Sulwhasoo",
     "O HUI",
     "SU:M37",
     "HERA",
     "CNP Laboratory",
-    "USOLAB",
     "Medi-Peel",
     "Manyo",
     "Оптовые поставки косметики из Южной Кореи"
@@ -1058,7 +1085,7 @@ func (inj *SEOInjector) injectHomeSEO(ctx context.Context, baseHTML []byte, incl
 	metaTags := fmt.Sprintf(`
     <title>%s</title>
     <meta name="description" content="%s" />
-    <meta name="keywords" content="косметика из кореи, корейская косметика, корейская косметика оптом, косметика из южной кореи склад, кванджу, sulwhasoo, whoo, o hui, sum37, hera, medi-peel, manyo" />
+    <meta name="keywords" content="косметика из кореи, корейская косметика, корейская косметика оптом, косметика из южной кореи склад, кванджу, jogabi, oshiaree pst-cell, usolab, sulwhasoo, whoo, o hui, sum37, hera" />
     <link rel="canonical" href="%s" />
 
     <!-- Open Graph -->

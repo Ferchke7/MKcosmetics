@@ -125,6 +125,10 @@ func newTestFixture(t *testing.T) (*SEOInjector, *handler.SEOHandler) {
 			{Name: "Sulwhasoo", Slug: "sulwhasoo", Count: 10},
 			{Name: "HANAMI", Slug: "hanami", Count: 2},
 			{Name: "Hanami", Slug: "hanami", Count: 1},
+			{Name: "Y.N.M", Slug: "y.n.m", Count: 2},
+			{Name: "YNM", Slug: "ynm", Count: 2},
+			{Name: "Medicated", Slug: "medicated", Count: 2},
+			{Name: "LEBELAGE", Slug: "lebelage", Count: 3},
 			{Name: "Korean", Slug: "korean", Count: 7},
 			{Name: "Фруктовое", Slug: "fruktovoe", Count: 3},
 			{Name: `"Lebelage"`, Slug: "lebelage", Count: 2},
@@ -215,6 +219,29 @@ func TestSEOInjectorRoutes(t *testing.T) {
 	inj.ServeDynamicSPA(rec, req)
 	if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != "/catalog/krema-588144?page=2" {
 		t.Fatalf("expected 301 -> /catalog/krema-588144?page=2, got %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+
+	// 2b. Root container category 301s straight to /catalog (no 404 hop!)
+	req = httptest.NewRequest(http.MethodGet, "/catalog?category=vse-tovary-i-uslugi-588129", nil)
+	rec = httptest.NewRecorder()
+	inj.ServeDynamicSPA(rec, req)
+	if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != "/catalog" {
+		t.Fatalf("expected 301 -> /catalog for root container, got %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+
+	// 2c. Unencoded & in ZO&FRIENDS and quoted "Lebelage" 301 to canonical brand URLs
+	req = httptest.NewRequest(http.MethodGet, "/catalog?brand=ZO&FRIENDS", nil)
+	rec = httptest.NewRecorder()
+	inj.ServeDynamicSPA(rec, req)
+	if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != "/catalog?brand=ZO%26FRIENDS" {
+		t.Fatalf("expected 301 -> /catalog?brand=ZO%%26FRIENDS, got %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+
+	req = httptest.NewRequest(http.MethodGet, `/catalog?brand=%22Lebelage%22`, nil)
+	rec = httptest.NewRecorder()
+	inj.ServeDynamicSPA(rec, req)
+	if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != "/catalog?brand=LEBELAGE" {
+		t.Fatalf("expected 301 -> /catalog?brand=LEBELAGE, got %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 
 	// 3. Unknown category returns genuine 404 with noindex and no canonical
@@ -395,8 +422,13 @@ func TestSEOHandlerOutputs(t *testing.T) {
 	if err := xml.Unmarshal(rec.Body.Bytes(), &bSet); err != nil {
 		t.Fatalf("invalid sitemap-brands.xml: %v", err)
 	}
-	if len(bSet.URLs) != 2 {
-		t.Fatalf("expected only Sulwhasoo and HANAMI in sitemap-brands.xml, got %+v", bSet.URLs)
+	if len(bSet.URLs) != 4 {
+		t.Fatalf("expected Sulwhasoo, LEBELAGE, YNM, and HANAMI in sitemap-brands.xml, got %+v", bSet.URLs)
+	}
+	for _, u := range bSet.URLs {
+		if strings.Contains(u.Loc, "Y.N.M") || strings.Contains(u.Loc, "Medicated") || strings.Contains(u.Loc, "Lebelage") {
+			t.Errorf("unexpected duplicate/noise brand in sitemap-brands.xml: %s", u.Loc)
+		}
 	}
 
 	// sitemap-categories.xml omits empty category

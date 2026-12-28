@@ -87,7 +87,9 @@ func FilterAndDedupeBrands(brands []entity.CatalogBrand) []entity.CatalogBrand {
 		if name == "" {
 			continue
 		}
-		key := strings.ToLower(name)
+		// Normalize punctuation-only brand variants (e.g. "Y.N.M" and "YNM") for deduplication
+		key := strings.ReplaceAll(strings.ToLower(name), ".", "")
+		key = strings.ReplaceAll(key, `"`, "")
 		entry, ok := merged[key]
 		if !ok {
 			merged[key] = &agg{
@@ -99,7 +101,10 @@ func FilterAndDedupeBrands(brands []entity.CatalogBrand) []entity.CatalogBrand {
 			continue
 		}
 		entry.count += b.Count
-		if b.Count > entry.bestCount {
+		// Prefer cleaner name without dots/quotes when tied on count
+		cleanCandidate := !strings.ContainsAny(name, `."`)
+		cleanCurrent := !strings.ContainsAny(entry.canonical, `."`)
+		if b.Count > entry.bestCount || (b.Count == entry.bestCount && cleanCandidate && !cleanCurrent) {
 			entry.canonical = name
 			entry.slug = b.Slug
 			entry.bestCount = b.Count
